@@ -25,10 +25,11 @@
     "test:smoke": "npm run test:smoke -w @qa/practiceqa --",
     "test:api:buggy": "npm run test:api:buggy -w @qa/practiceqa --",
     "test:sentinel": "npm run test:sentinel -w @qa/practiceqa",
+    "check:traceability": "npm run check:traceability -w @qa/practiceqa",
     "test:demo-failure": "npm run test:demo-failure -w @qa/practiceqa --",
     "report": "npm run report -w @qa/practiceqa",
     "report:open": "npm run report:open -w @qa/practiceqa",
-    "ci:verify": "npm run lint && npm run format:check && npm run typecheck"
+    "ci:verify": "npm run lint && npm run format:check && npm run typecheck && npm run check:traceability"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

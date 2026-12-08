@@ -8,7 +8,7 @@ que la syntaxe, jamais la logique de la campagne.
 ```mermaid
 flowchart LR
   subgraph V["1 · Vérification (parallèle)"]
-    Q["Qualité<br/>lint · format · types<br/>npm audit (high)"]
+    Q["Qualité<br/>lint · format · types<br/>traçabilité · npm audit (high)"]
     S["Sentinelle<br/>mode buggy :<br/>7 anomalies détectées ?"]
   end
   subgraph T["2 · Tests (4 shards en parallèle)"]

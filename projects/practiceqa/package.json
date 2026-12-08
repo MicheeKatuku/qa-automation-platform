@@ -20,7 +20,8 @@
     "report:open": "allure open ./allure-report",
     "report:html": "playwright show-report reports/playwright-html",
     "clean": "rm -rf allure-results allure-report test-results reports blob-report",
-    "test:sentinel": "node scripts/check-bug-detection.mjs"
+    "test:sentinel": "node scripts/check-bug-detection.mjs",
+    "check:traceability": "node scripts/check-traceability.mjs"
   },
   "dependencies": {
     "@qa/core": "1.0.0"

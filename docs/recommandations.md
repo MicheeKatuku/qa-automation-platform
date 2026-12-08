@@ -120,8 +120,8 @@ flowchart TB
 4. **Mise à jour Playwright en un seul geste** : PR Dependabot du groupe `playwright` + version de
    l'image Docker dans les quatre pipelines + exécution complète. TypeScript reste bloqué sous 6.1 tant
    que `typescript-eslint` ne l'accepte pas (règle `ignore` dans Dependabot).
-5. **Garder les spécifications vivantes** : une PR qui modifie un datapool modifie aussi le
-   `.scenario.md` correspondant. Un contrôle CI simple (même ID présent des deux côtés) peut l'imposer.
+5. **Garder les spécifications vivantes** : c'est désormais contrôlé. `npm run check:traceability` (inclus
+   dans `ci:verify`) échoue si un cas du datapool n'est pas cité dans son `.scenario.md`.
 6. **Mesurer avant d'optimiser** : la durée par test est dans Allure ; les 10 tests les plus lents sont
    les premiers candidats à une préparation par l'API plutôt que par l'interface.
 
@@ -133,5 +133,4 @@ flowchart TB
 | 1        | `CODEOWNERS` sur `packages/core` et `.github/` ; modèle de PR « code généré »        | 1 h         | revue du code IA              |
 | 2        | Cas `TC-API-AUTH-009` (jeton expiré, B7) après ajout d'une durée de vie configurable | ½ j         | trou de couverture sécurité   |
 | 2        | `--only-changed` + `@smoke` sur les PR, campagne complète la nuit                    | ½ j         | temps de retour développeur   |
-| 3        | Contrôle CI datapool ↔ `.scenario.md`                                                | ½ j         | documentation vivante         |
 | 3        | Environnement de recette dédié pour la montée en charge Web                          | selon infra | scalabilité réelle            |

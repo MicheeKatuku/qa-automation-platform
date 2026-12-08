@@ -6,11 +6,11 @@ import type { Locator, Page, Response } from '@playwright/test';
  * Règles du projet :
  *  - un Page Object expose des intentions métier (login, submit…) et des locators, jamais d'assertion
  *    sur le résultat attendu d'un cas : les vérifications vivent dans les tests, pilotées par le datapool ;
- *  - les locators privilégient l'ordre : getByTestId (attributs data-testid du site) > getByRole > getByLabel ;
+ *  - les locators privilégient l'ordre : getByTestId (attribut de test configuré par le projet) > getByRole > getByLabel ;
  *  - aucune attente fixe (waitForTimeout) : on attend un état observable.
  */
 export abstract class BasePage {
-  /** Chemin relatif à baseURL, ex. « /elements/login-form ». */
+  /** Chemin relatif à baseURL, ex. « /compte/connexion ». */
   protected abstract readonly path: string;
 
   constructor(readonly page: Page) {}

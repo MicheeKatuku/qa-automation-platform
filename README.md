@@ -59,16 +59,16 @@ navigateur, en français.
 
 ### Commandes utiles
 
-| Besoin                                   | Commande                                                                                   |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Une couche seulement                     | `npm run test:web` · `npm run test:api` · `npm run test:hybrid`                            |
-| Fumée (cas `@smoke`)                     | `npm run test:smoke`                                                                       |
-| Un cas, un scénario, une étiquette       | `npm test -- --grep TC-LOGIN-003` · `--grep SC-API-ORDERS` · `--grep @negative`            |
-| Trois navigateurs                        | `BROWSERS=chromium,firefox,webkit npm run test:web`                                        |
-| Mode interactif                          | `npm run test:ui -w @qa/practiceqa`                                                        |
-| Démonstration d'un échec dans le rapport | `npm run test:demo-failure`                                                                |
-| La suite détecte-t-elle les anomalies ?  | `npm run test:sentinel`                                                                    |
-| Qualité du code                          | `npm run lint` · `npm run typecheck` · `npm run format:check` (tout : `npm run ci:verify`) |
+| Besoin                                   | Commande                                                                                                                  |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Une couche seulement                     | `npm run test:web` · `npm run test:api` · `npm run test:hybrid`                                                           |
+| Fumée (cas `@smoke`)                     | `npm run test:smoke`                                                                                                      |
+| Un cas, un scénario, une étiquette       | `npm test -- --grep TC-LOGIN-003` · `--grep SC-API-ORDERS` · `--grep @negative`                                           |
+| Trois navigateurs                        | `BROWSERS=chromium,firefox,webkit npm run test:web`                                                                       |
+| Mode interactif                          | `npm run test:ui -w @qa/practiceqa`                                                                                       |
+| Démonstration d'un échec dans le rapport | `npm run test:demo-failure`                                                                                               |
+| La suite détecte-t-elle les anomalies ?  | `npm run test:sentinel`                                                                                                   |
+| Qualité du code                          | `npm run lint` · `npm run typecheck` · `npm run format:check` · `npm run check:traceability` (tout : `npm run ci:verify`) |
 
 ## Organisation du dépôt
 
@@ -134,6 +134,7 @@ Mise en route : clé d'agent du site dans `.env` (`PQA_KEY`), puis **Start** sur
 | [docs/ci-cd.md](docs/ci-cd.md)                             | les quatre pipelines, shards, secrets, publication                            |
 | [docs/recommandations.md](docs/recommandations.md)         | sécurité, scalabilité, maintenabilité, feuille de route                       |
 | [docs/prompts/PECT-projet.md](docs/prompts/PECT-projet.md) | le prompt PECT ayant servi à construire le dépôt                              |
+| [docs/tracabilite.md](docs/tracabilite.md)                 | matrice exigences → fichiers → preuves, limites de la preuve                  |
 | [AGENTS.md](AGENTS.md)                                     | règles de contribution pour les agents IA                                     |
 
 ## Conditions d'usage du site testé
