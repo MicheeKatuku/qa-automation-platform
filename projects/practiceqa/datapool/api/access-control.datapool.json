@@ -1,0 +1,70 @@
+{
+  "scenario": {
+    "id": "SC-API-ACCESS",
+    "title": "Contrôle d’accès et exposition des données",
+    "epic": "API — Practice REST API",
+    "feature": "Sécurité",
+    "story": "Chaque acteur ne voit que ce qui lui revient",
+    "layer": "api",
+    "owner": "equipe-qa",
+    "specification": "scenarios/api/access-control.scenario.md",
+    "description": "Matrice acteur × ressource. Les contrats stricts détectent aussi toute fuite de champ sensible (mot de passe dans une liste d'utilisateurs, par exemple).",
+    "tags": ["@security"]
+  },
+  "cases": [
+    {
+      "id": "TC-API-ACC-001",
+      "title": "L’administrateur liste les utilisateurs sans aucune donnée sensible",
+      "severity": "blocker",
+      "tags": ["@smoke"],
+      "data": { "actor": "admin", "request": { "method": "GET", "path": "/api/users" } },
+      "expected": { "status": 200, "contract": "user-list" }
+    },
+    {
+      "id": "TC-API-ACC-002",
+      "title": "Un client ne peut pas lister les utilisateurs : 403",
+      "severity": "critical",
+      "tags": ["@negative"],
+      "data": { "actor": "ravi", "request": { "method": "GET", "path": "/api/users" } },
+      "expected": { "status": 403, "errorCode": "FORBIDDEN" }
+    },
+    {
+      "id": "TC-API-ACC-003",
+      "title": "Sans jeton, la liste des utilisateurs est refusée : 401",
+      "severity": "critical",
+      "tags": ["@negative"],
+      "data": { "actor": "anonymous", "request": { "method": "GET", "path": "/api/users" } },
+      "expected": { "status": 401, "errorCode": "UNAUTHORIZED" }
+    },
+    {
+      "id": "TC-API-ACC-004",
+      "title": "Un client consulte sa propre commande",
+      "severity": "normal",
+      "data": { "actor": "ravi", "request": { "method": "GET", "path": "/api/orders/1" } },
+      "expected": { "status": 200, "contract": "order" }
+    },
+    {
+      "id": "TC-API-ACC-005",
+      "title": "Un client ne voit pas la commande d’un autre client : 403",
+      "severity": "blocker",
+      "tags": ["@negative"],
+      "data": { "actor": "ravi", "request": { "method": "GET", "path": "/api/orders/2" } },
+      "expected": { "status": 403, "errorCode": "FORBIDDEN" }
+    },
+    {
+      "id": "TC-API-ACC-006",
+      "title": "Jeton inconnu refusé : 401 INVALID_TOKEN",
+      "severity": "critical",
+      "tags": ["@negative"],
+      "data": { "actor": "invalid-token", "request": { "method": "GET", "path": "/api/auth/me" } },
+      "expected": { "status": 401, "errorCode": "INVALID_TOKEN" }
+    },
+    {
+      "id": "TC-API-ACC-007",
+      "title": "/api/auth/me renvoie le profil public du client",
+      "severity": "normal",
+      "data": { "actor": "meera", "request": { "method": "GET", "path": "/api/auth/me" } },
+      "expected": { "status": 200, "contract": "user" }
+    }
+  ]
+}

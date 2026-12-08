@@ -1,0 +1,98 @@
+{
+  "scenario": {
+    "id": "SC-API-PRODUCTS-ADMIN",
+    "title": "Création de produits et contrôle des droits (POST /api/products)",
+    "epic": "API — Practice REST API",
+    "feature": "Catalogue produits",
+    "story": "Administrer le catalogue",
+    "layer": "api",
+    "owner": "equipe-qa",
+    "specification": "scenarios/api/products.scenario.md",
+    "tags": ["@catalog", "@admin"]
+  },
+  "cases": [
+    {
+      "id": "TC-API-ADM-001",
+      "title": "L’administrateur crée un produit : 201, Location et ETag",
+      "severity": "blocker",
+      "tags": ["@smoke"],
+      "data": {
+        "actor": "admin",
+        "product": {
+          "sku": "QA-${uniq}",
+          "name": "Lampe de test ${uniq:4}",
+          "category": "home",
+          "price": 1499.5,
+          "stock": 7
+        }
+      },
+      "expected": { "status": 201, "headers": ["location", "etag"] }
+    },
+    {
+      "id": "TC-API-ADM-002",
+      "title": "Un client ne peut pas créer de produit : 403 FORBIDDEN",
+      "severity": "critical",
+      "tags": ["@negative", "@security"],
+      "data": {
+        "actor": "ravi",
+        "product": { "sku": "QA-${uniq}", "name": "Produit interdit", "category": "books", "price": 10 }
+      },
+      "expected": { "status": 403, "errorCode": "FORBIDDEN" }
+    },
+    {
+      "id": "TC-API-ADM-003",
+      "title": "Sans jeton : 401 UNAUTHORIZED",
+      "severity": "critical",
+      "tags": ["@negative", "@security"],
+      "data": {
+        "actor": "anonymous",
+        "product": { "sku": "QA-${uniq}", "name": "Produit anonyme", "category": "books", "price": 10 }
+      },
+      "expected": { "status": 401, "errorCode": "UNAUTHORIZED" }
+    },
+    {
+      "id": "TC-API-ADM-004",
+      "title": "Prix nul refusé : 422 sur « price »",
+      "severity": "normal",
+      "tags": ["@negative"],
+      "data": {
+        "actor": "admin",
+        "product": { "sku": "QA-${uniq}", "name": "Produit gratuit", "category": "sports", "price": 0 }
+      },
+      "expected": { "status": 422, "errorCode": "VALIDATION_FAILED", "errorFields": ["price"] }
+    },
+    {
+      "id": "TC-API-ADM-005",
+      "title": "Prix négatif refusé : 422 sur « price »",
+      "severity": "normal",
+      "tags": ["@negative"],
+      "data": {
+        "actor": "admin",
+        "product": { "sku": "QA-${uniq}", "name": "Produit négatif", "category": "sports", "price": -10 }
+      },
+      "expected": { "status": 422, "errorCode": "VALIDATION_FAILED", "errorFields": ["price"] }
+    },
+    {
+      "id": "TC-API-ADM-006",
+      "title": "SKU déjà existant : 409 DUPLICATE_SKU",
+      "severity": "normal",
+      "tags": ["@negative"],
+      "data": {
+        "actor": "admin",
+        "product": { "sku": "EL-101", "name": "Doublon de souris", "category": "electronics", "price": 799 }
+      },
+      "expected": { "status": 409, "errorCode": "DUPLICATE_SKU" }
+    },
+    {
+      "id": "TC-API-ADM-007",
+      "title": "SKU mal formé et champ inconnu : 422 sur les deux champs",
+      "severity": "minor",
+      "tags": ["@negative"],
+      "data": {
+        "actor": "admin",
+        "product": { "sku": "abc", "name": "Produit coloré", "category": "fashion", "price": 49, "color": "red" }
+      },
+      "expected": { "status": 422, "errorCode": "VALIDATION_FAILED", "errorFields": ["color", "sku"] }
+    }
+  ]
+}

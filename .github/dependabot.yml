@@ -1,0 +1,32 @@
+# Mises à jour automatiques des dépendances, regroupées pour limiter le bruit des PR.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      # Playwright et son image Docker doivent avancer ensemble : penser à mettre à jour
+      # mcr.microsoft.com/playwright:vX.Y.Z dans les quatre pipelines lors de cette PR.
+      playwright:
+        patterns: ['@playwright/*', 'playwright', 'playwright-core']
+      allure:
+        patterns: ['allure', 'allure-*']
+      lint-format:
+        patterns: ['eslint', 'eslint-*', '@eslint/*', 'typescript-eslint', 'prettier']
+      runtime:
+        patterns: ['zod', 'dotenv', 'cross-env', '@types/node']
+    ignore:
+      # typescript-eslint n'accepte que typescript < 6.1 : montée de version mineure à faire à la main.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-minor', 'version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']

@@ -1,0 +1,32 @@
+{
+  "name": "@qa/core",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Harnais de test réutilisable (framework) : fixtures, steps Given/When/Then avec captures, datapool typé, client API journalisé, services locaux, métadonnées Allure.",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "dev": "tsc -b --watch",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\""
+  },
+  "peerDependencies": {
+    "@playwright/test": ">=1.56.0",
+    "allure-js-commons": ">=3.0.0"
+  },
+  "dependencies": {
+    "dotenv": "18.0.10",
+    "zod": "4.6.7"
+  }
+}

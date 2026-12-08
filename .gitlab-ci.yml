@@ -1,0 +1,106 @@
+# Pipeline GitLab CI : même structure que .github/workflows/e2e.yml (voir docs/ci-cd.md).
+#   verify  : lint, format, types, audit + sentinelle (la suite API détecte-t-elle les anomalies ?)
+#   test    : tests Playwright répartis en 4 shards parallèles
+#   report  : fusion des shards, rapports Allure et HTML Playwright, seuil de qualité
+#   deploy  : publication facultative du rapport sur GitLab Pages
+#
+# Variables CI/CD à définir (Settings > CI/CD > Variables, « Masked » et « Protected ») :
+#   PQA_KEY, PQA_STUDENT_PASSWORD   facultatives, ignorées si absentes
+#   PUBLISH_REPORT_TO_PAGES=true    pour publier le rapport (attention à la visibilité de Pages)
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "web"
+
+stages: [verify, test, report, deploy]
+
+variables:
+  CI: 'true'
+  # Remplaçable au lancement manuel (Run pipeline) ou dans une planification nocturne.
+  BROWSERS: chromium
+  GREP: ''
+  MIN_TESTS: '58'
+  npm_config_cache: $CI_PROJECT_DIR/.npm
+
+default:
+  # Image officielle Playwright : sa version DOIT suivre celle de @playwright/test.
+  image: mcr.microsoft.com/playwright:v1.65.2-noble
+  interruptible: true
+  cache:
+    key:
+      files: [package-lock.json]
+    paths: [.npm/]
+    policy: pull-push
+  before_script:
+    - npm ci --prefer-offline --no-audit
+
+qualite:
+  stage: verify
+  script:
+    - npm run ci:verify
+    - npm audit --audit-level=high
+
+sentinelle:
+  stage: verify
+  script:
+    - npm run build
+    - npm run test:sentinel
+
+e2e:
+  stage: test
+  needs: [qualite]
+  parallel: 4
+  script:
+    - npm run build
+    - cd projects/practiceqa
+    - npx playwright test --shard="$CI_NODE_INDEX/$CI_NODE_TOTAL" ${GREP:+--grep "$GREP"}
+  artifacts:
+    when: always
+    expire_in: 7 days
+    paths:
+      - projects/practiceqa/allure-results/
+      - projects/practiceqa/reports/blob/
+      - projects/practiceqa/test-results/
+    reports:
+      junit: projects/practiceqa/reports/junit/results.xml
+
+allure:
+  stage: report
+  needs: [e2e]
+  when: always
+  cache:
+    - key:
+        files: [package-lock.json]
+      paths: [.npm/]
+      policy: pull
+    - key: allure-history-$CI_COMMIT_REF_SLUG
+      paths: [projects/practiceqa/allure-history/]
+  script:
+    - cd projects/practiceqa
+    - PLAYWRIGHT_HTML_OUTPUT_DIR=reports/playwright-html npx playwright merge-reports --reporter html ./reports/blob
+    - npm run report
+    - if [ -n "$GREP" ]; then MIN_TESTS=1; fi
+    - npx allure quality-gate ./allure-results --max-failures 0 --min-tests-count "$MIN_TESTS"
+  artifacts:
+    when: always
+    expire_in: 30 days
+    expose_as: Rapport Allure
+    paths:
+      - projects/practiceqa/allure-report/
+      - projects/practiceqa/reports/playwright-html/
+
+pages:
+  stage: deploy
+  needs: [allure]
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $PUBLISH_REPORT_TO_PAGES == "true"
+      when: always
+  cache: []
+  before_script: []
+  script:
+    - mv projects/practiceqa/allure-report public
+  artifacts:
+    paths: [public]

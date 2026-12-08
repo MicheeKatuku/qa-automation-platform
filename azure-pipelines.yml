@@ -1,0 +1,145 @@
+# Azure Pipelines : même structure que .github/workflows/e2e.yml (voir docs/ci-cd.md).
+# Secrets facultatifs (Pipelines > Library > groupe de variables « qa-secrets », valeurs secrètes) :
+#   PQA_KEY, PQA_STUDENT_PASSWORD. Non définis, ils sont ignorés par le harnais.
+
+trigger:
+  branches:
+    include: [main]
+
+pr:
+  branches:
+    include: ['*']
+
+schedules:
+  - cron: '17 2 * * 1-5'
+    displayName: Campagne nocturne, trois navigateurs
+    branches:
+      include: [main]
+    always: true
+
+parameters:
+  - name: browsers
+    displayName: Navigateurs (séparés par des virgules)
+    type: string
+    default: chromium
+  - name: grep
+    displayName: Filtre optionnel (@smoke, TC-LOGIN-003…)
+    type: string
+    default: ' '
+
+variables:
+  - name: CI
+    value: 'true'
+  - name: npm_config_cache
+    value: $(Pipeline.Workspace)/.npm
+  # Décommenter après création du groupe de variables :
+  # - group: qa-secrets
+
+pool:
+  vmImage: ubuntu-latest
+
+stages:
+  - stage: Verify
+    displayName: Qualité et sentinelle
+    jobs:
+      - job: Quality
+        displayName: Lint, format, types, audit, sentinelle
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: '22.x'
+          - task: Cache@2
+            inputs:
+              key: 'npm | "$(Agent.OS)" | package-lock.json'
+              path: $(npm_config_cache)
+          - script: npm ci --no-audit
+          - script: npm run ci:verify
+          - script: npm audit --audit-level=high
+          - script: npm run build && npm run test:sentinel
+            displayName: Sentinelle
+
+  - stage: Test
+    displayName: Tests Playwright
+    dependsOn: Verify
+    jobs:
+      - job: E2E
+        displayName: Tests
+        timeoutInMinutes: 30
+        strategy:
+          parallel: 4
+        variables:
+          ${{ if eq(variables['Build.Reason'], 'Schedule') }}:
+            BROWSERS: chromium,firefox,webkit
+          ${{ else }}:
+            BROWSERS: ${{ parameters.browsers }}
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: '22.x'
+          - task: Cache@2
+            inputs:
+              key: 'npm | "$(Agent.OS)" | package-lock.json'
+              path: $(npm_config_cache)
+          - script: npm ci --no-audit && npm run build
+            displayName: Installation et compilation du harnais
+          - script: npx playwright install --with-deps ${BROWSERS//,/ }
+            displayName: Navigateurs Playwright
+          - script: npx playwright test --shard=$(System.JobPositionInPhase)/$(System.TotalJobsInPhase) ${GREP:+--grep "$GREP"}
+            displayName: Tests Playwright (shard $(System.JobPositionInPhase)/$(System.TotalJobsInPhase))
+            workingDirectory: projects/practiceqa
+            env:
+              GREP: ${{ trim(parameters.grep) }}
+              # Les secrets ne sont jamais exposés automatiquement aux scripts : mappage explicite.
+              PQA_KEY: $(PQA_KEY)
+              PQA_STUDENT_PASSWORD: $(PQA_STUDENT_PASSWORD)
+          - task: PublishTestResults@2
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFormat: JUnit
+              testResultsFiles: projects/practiceqa/reports/junit/results.xml
+              testRunTitle: Shard $(System.JobPositionInPhase)
+          - task: PublishPipelineArtifact@1
+            condition: succeededOrFailed()
+            inputs:
+              targetPath: projects/practiceqa/allure-results
+              artifact: allure-results-$(System.JobPositionInPhase)
+
+  - stage: Report
+    displayName: Rapport Allure
+    dependsOn: Test
+    condition: succeededOrFailed()
+    jobs:
+      - job: Allure
+        displayName: Fusion des shards et rapport
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: '22.x'
+          - task: Cache@2
+            inputs:
+              key: 'npm | "$(Agent.OS)" | package-lock.json'
+              path: $(npm_config_cache)
+          - script: npm ci --no-audit
+          - task: DownloadPipelineArtifact@2
+            inputs:
+              patterns: allure-results-*/**
+              path: $(Pipeline.Workspace)/shards
+          - script: |
+              mkdir -p projects/practiceqa/allure-results
+              cp -r $(Pipeline.Workspace)/shards/allure-results-*/. projects/practiceqa/allure-results/
+            displayName: Fusion des résultats Allure
+          - script: npm run report
+            workingDirectory: projects/practiceqa
+            displayName: Génération du rapport Allure
+          - script: |
+              MIN_TESTS=58; [ -n "$GREP" ] && MIN_TESTS=1
+              npx allure quality-gate ./allure-results --max-failures 0 --min-tests-count "$MIN_TESTS"
+            workingDirectory: projects/practiceqa
+            displayName: Seuil de qualité
+            env:
+              GREP: ${{ trim(parameters.grep) }}
+          - task: PublishPipelineArtifact@1
+            condition: succeededOrFailed()
+            inputs:
+              targetPath: projects/practiceqa/allure-report
+              artifact: allure-report

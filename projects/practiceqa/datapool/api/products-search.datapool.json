@@ -1,0 +1,93 @@
+{
+  "scenario": {
+    "id": "SC-API-PRODUCTS-SEARCH",
+    "title": "Recherche, filtres, tri et pagination du catalogue (GET /api/products)",
+    "epic": "API — Practice REST API",
+    "feature": "Catalogue produits",
+    "story": "Consulter le catalogue sans être connecté",
+    "layer": "api",
+    "owner": "equipe-qa",
+    "specification": "scenarios/api/products.scenario.md",
+    "description": "Catalogue initial : 24 produits répartis en 5 catégories. Chaque cas valide aussi le contrat de réponse (schéma strict).",
+    "tags": ["@catalog"]
+  },
+  "cases": [
+    {
+      "id": "TC-API-PRD-001",
+      "title": "Recherche par nom, insensible à la casse",
+      "severity": "critical",
+      "tags": ["@smoke"],
+      "data": { "query": { "search": "MOUSE" } },
+      "expected": { "status": 200, "total": 1, "firstSku": "EL-101", "everyItem": { "nameContains": "mouse" } }
+    },
+    {
+      "id": "TC-API-PRD-002",
+      "title": "Filtre par catégorie « books »",
+      "severity": "normal",
+      "data": { "query": { "category": "books" } },
+      "expected": { "status": 200, "total": 5, "everyItem": { "category": "books" } }
+    },
+    {
+      "id": "TC-API-PRD-003",
+      "title": "Tri par prix décroissant (sort=-price)",
+      "severity": "critical",
+      "data": { "query": { "sort": "-price" } },
+      "expected": {
+        "status": 200,
+        "total": 24,
+        "firstSku": "HM-303",
+        "sortedBy": { "field": "price", "order": "desc" }
+      }
+    },
+    {
+      "id": "TC-API-PRD-004",
+      "title": "Tri par défaut : nom alphabétique croissant",
+      "severity": "minor",
+      "data": { "query": {} },
+      "expected": {
+        "status": 200,
+        "total": 24,
+        "count": 10,
+        "firstSku": "FS-404",
+        "sortedBy": { "field": "name", "order": "asc" }
+      }
+    },
+    {
+      "id": "TC-API-PRD-005",
+      "title": "Produits en rupture de stock (inStock=false)",
+      "severity": "normal",
+      "data": { "query": { "inStock": false } },
+      "expected": { "status": 200, "total": 3, "everyItem": { "inStock": false } }
+    },
+    {
+      "id": "TC-API-PRD-006",
+      "title": "Fourchette de prix 500–1000 bornes incluses",
+      "severity": "normal",
+      "data": { "query": { "minPrice": 500, "maxPrice": 1000 } },
+      "expected": { "status": 200, "total": 9, "everyItem": { "minPrice": 500, "maxPrice": 1000 } }
+    },
+    {
+      "id": "TC-API-PRD-007",
+      "title": "Pagination : 3 pages de 10, aucun produit répété",
+      "severity": "critical",
+      "data": { "query": { "limit": 10 } },
+      "expected": { "status": 200, "total": 24, "distinctAcrossPages": true }
+    },
+    {
+      "id": "TC-API-PRD-008",
+      "title": "limit=0 refusé : 400 INVALID_QUERY sur « limit »",
+      "severity": "minor",
+      "tags": ["@negative"],
+      "data": { "query": { "limit": 0 } },
+      "expected": { "status": 400, "errorCode": "INVALID_QUERY", "errorFields": ["limit"] }
+    },
+    {
+      "id": "TC-API-PRD-009",
+      "title": "Catégorie inconnue refusée : 400 INVALID_QUERY sur « category »",
+      "severity": "minor",
+      "tags": ["@negative"],
+      "data": { "query": { "category": "toys" } },
+      "expected": { "status": 400, "errorCode": "INVALID_QUERY", "errorFields": ["category"] }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "name": "qa-automation-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plateforme d'automatisation de tests Playwright + TypeScript : harnais (core) séparé des projets de test, data-driven, Web/API/hybride, rapports Allure, agents IA via MCP.",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*",
+    "projects/*"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "build": "npm run build -w @qa/core",
+    "typecheck": "npm run build && npm run typecheck -w @qa/practiceqa",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm run test -w @qa/practiceqa --",
+    "test:web": "npm run test:web -w @qa/practiceqa --",
+    "test:api": "npm run test:api -w @qa/practiceqa --",
+    "test:hybrid": "npm run test:hybrid -w @qa/practiceqa --",
+    "test:smoke": "npm run test:smoke -w @qa/practiceqa --",
+    "test:api:buggy": "npm run test:api:buggy -w @qa/practiceqa --",
+    "test:sentinel": "npm run test:sentinel -w @qa/practiceqa",
+    "test:demo-failure": "npm run test:demo-failure -w @qa/practiceqa --",
+    "report": "npm run report -w @qa/practiceqa",
+    "report:open": "npm run report:open -w @qa/practiceqa",
+    "ci:verify": "npm run lint && npm run format:check && npm run typecheck"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.2",
+    "@types/node": "^22.20.7",
+    "allure": "^3.33.0",
+    "allure-js-commons": "^3.16.0",
+    "allure-playwright": "^3.16.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-playwright": "^2.12.2",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0"
+  },
+  "overrides": {
+    "glob@^13.0.5": "14.0.8"
+  }
+}

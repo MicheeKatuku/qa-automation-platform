@@ -1,0 +1,47 @@
+{
+  "scenario": {
+    "id": "SC-HYB-PRODUCT",
+    "title": "Un produit créé par l’API est retrouvé depuis la console Web",
+    "epic": "Hybride — Web × API",
+    "feature": "Console API du site",
+    "story": "Préparer les données par l’API, vérifier par l’interface",
+    "layer": "hybrid",
+    "owner": "equipe-qa",
+    "specification": "scenarios/hybrid/api-console.scenario.md",
+    "description": "La page /api-practice embarque une console qui interroge, depuis le navigateur, la Practice API locale du worker. Le produit est créé par l'API (rapide, fiable), puis recherché dans l'interface : on valide le chemin complet navigateur → API.",
+    "tags": ["@console"]
+  },
+  "cases": [
+    {
+      "id": "TC-HYB-PRD-001",
+      "title": "Produit « maison » créé par l’API, trouvé par recherche dans la console",
+      "severity": "critical",
+      "tags": ["@smoke"],
+      "data": {
+        "product": {
+          "sku": "HY-${uniq}",
+          "name": "Lampe hybride ${uniq:5}",
+          "category": "home",
+          "price": 1299,
+          "stock": 5
+        }
+      },
+      "expected": { "consoleStatus": 200, "total": 1 }
+    },
+    {
+      "id": "TC-HYB-PRD-002",
+      "title": "Livre créé par l’API, trouvé par recherche dans la console",
+      "severity": "normal",
+      "data": {
+        "product": {
+          "sku": "BK-${uniq}",
+          "name": "Livre hybride ${uniq:5}",
+          "category": "books",
+          "price": 450,
+          "stock": 12
+        }
+      },
+      "expected": { "consoleStatus": 200, "total": 1 }
+    }
+  ]
+}

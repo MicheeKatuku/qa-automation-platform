@@ -1,0 +1,30 @@
+{
+  "scenario": {
+    "id": "SC-HYB-ORDER",
+    "title": "Une commande passée depuis la console Web est contrôlée par l’API",
+    "epic": "Hybride — Web × API",
+    "feature": "Console API du site",
+    "story": "Agir par l’interface, vérifier par l’API",
+    "layer": "hybrid",
+    "owner": "equipe-qa",
+    "specification": "scenarios/hybrid/api-console.scenario.md",
+    "tags": ["@console", "@orders"]
+  },
+  "cases": [
+    {
+      "id": "TC-HYB-ORD-001",
+      "title": "Ravi commande une webcam ; la commande lui appartient et reste invisible pour Meera",
+      "severity": "critical",
+      "tags": ["@smoke"],
+      "data": { "customer": "ravi", "otherCustomer": "meera", "items": [{ "productId": 4, "quantity": 1 }] },
+      "expected": { "consoleStatus": 201, "total": 2199, "otherCustomerStatus": 403 }
+    },
+    {
+      "id": "TC-HYB-ORD-002",
+      "title": "Meera commande deux tapis de yoga ; la commande reste invisible pour Ravi",
+      "severity": "normal",
+      "data": { "customer": "meera", "otherCustomer": "ravi", "items": [{ "productId": 21, "quantity": 2 }] },
+      "expected": { "consoleStatus": 201, "total": 1798, "otherCustomerStatus": 403 }
+    }
+  ]
+}

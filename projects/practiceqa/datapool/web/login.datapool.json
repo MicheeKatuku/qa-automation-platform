@@ -1,0 +1,104 @@
+{
+  "scenario": {
+    "id": "SC-WEB-LOGIN",
+    "title": "Authentification par le formulaire de connexion",
+    "epic": "Web — Éléments",
+    "feature": "Login Form",
+    "story": "Se connecter avec ses identifiants",
+    "layer": "web",
+    "owner": "equipe-qa",
+    "specification": "scenarios/web/login.scenario.md",
+    "description": "Page /elements/login-form. Identifiants valides publiés par le site : student / Password123. Le formulaire se verrouille après trois échecs ; chaque cas s'exécute dans un contexte navigateur neuf, donc avec un compteur remis à zéro.",
+    "tags": ["@login"]
+  },
+  "cases": [
+    {
+      "id": "TC-LOGIN-001",
+      "title": "Connexion réussie sans « Remember me »",
+      "severity": "critical",
+      "tags": ["@smoke"],
+      "data": {
+        "username": "student",
+        "password": "${env:PQA_STUDENT_PASSWORD:-Password123}",
+        "rememberMe": false
+      },
+      "expected": {
+        "outcome": "success",
+        "message": "Login successful — welcome, student! (remember me: off)"
+      }
+    },
+    {
+      "id": "TC-LOGIN-002",
+      "title": "Connexion réussie avec « Remember me » coché",
+      "severity": "normal",
+      "data": {
+        "username": "student",
+        "password": "${env:PQA_STUDENT_PASSWORD:-Password123}",
+        "rememberMe": true
+      },
+      "expected": {
+        "outcome": "success",
+        "message": "Login successful — welcome, student! (remember me: on)"
+      }
+    },
+    {
+      "id": "TC-LOGIN-003",
+      "title": "Mot de passe erroné refusé",
+      "severity": "critical",
+      "tags": ["@smoke", "@negative"],
+      "data": {
+        "username": "student",
+        "password": "WrongPassword"
+      },
+      "expected": {
+        "outcome": "rejected",
+        "message": "Invalid username or password.",
+        "attemptsRemaining": "2 attempt(s) remaining"
+      }
+    },
+    {
+      "id": "TC-LOGIN-004",
+      "title": "Identifiant inconnu refusé",
+      "severity": "normal",
+      "tags": ["@negative"],
+      "data": {
+        "username": "unknown.user",
+        "password": "${env:PQA_STUDENT_PASSWORD:-Password123}"
+      },
+      "expected": {
+        "outcome": "rejected",
+        "message": "Invalid username or password.",
+        "attemptsRemaining": "2 attempt(s) remaining"
+      }
+    },
+    {
+      "id": "TC-LOGIN-005",
+      "title": "Identifiant et mot de passe vides refusés",
+      "severity": "minor",
+      "tags": ["@negative"],
+      "data": {
+        "username": "",
+        "password": ""
+      },
+      "expected": {
+        "outcome": "invalid-input",
+        "message": "Both username and password are required."
+      }
+    },
+    {
+      "id": "TC-LOGIN-901",
+      "title": "[Démo] Message d’accueil attendu erroné — échec volontaire",
+      "description": "Cas de démonstration, exclu des campagnes normales (npm run test:demo-failure). L'attendu est volontairement faux : le rapport doit montrer la capture de l'étape en échec, et les autres cas doivent poursuivre leur exécution.",
+      "severity": "trivial",
+      "tags": ["@demo-failure"],
+      "data": {
+        "username": "student",
+        "password": "${env:PQA_STUDENT_PASSWORD:-Password123}"
+      },
+      "expected": {
+        "outcome": "success",
+        "message": "Welcome back, student!"
+      }
+    }
+  ]
+}

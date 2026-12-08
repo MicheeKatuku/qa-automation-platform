@@ -1,0 +1,82 @@
+{
+  "scenario": {
+    "id": "SC-WEB-PRACTICE-FORM",
+    "title": "Inscription d’un étudiant via le formulaire complet",
+    "epic": "Web — Formulaires",
+    "feature": "Practice Form",
+    "story": "Inscrire un étudiant et vérifier le récapitulatif",
+    "layer": "web",
+    "owner": "equipe-qa",
+    "specification": "scenarios/web/practice-form.scenario.md",
+    "description": "Page /forms/practice-form : champs texte, radios, autocomplétion, cases à cocher, téléversement et listes dépendantes (État → Ville). À la soumission, un récapitulatif reprend les valeurs saisies.",
+    "tags": ["@form"]
+  },
+  "cases": [
+    {
+      "id": "TC-FORM-001",
+      "title": "Inscription avec tous les champs renseignés",
+      "severity": "critical",
+      "tags": ["@smoke"],
+      "data": {
+        "firstName": "Ada",
+        "lastName": "Lovelace",
+        "email": "ada.lovelace@example.com",
+        "gender": "female",
+        "mobile": "9876543210",
+        "dateOfBirth": "1990-05-17",
+        "subjects": ["Physics"],
+        "hobbies": ["reading", "music"],
+        "picture": "files/avatar.png",
+        "address": "12 Analytical Engine Street",
+        "state": "Haryana",
+        "city": "Karnal"
+      },
+      "expected": {
+        "summary": {
+          "Name": "Ada Lovelace",
+          "Email": "ada.lovelace@example.com",
+          "Gender": "Female",
+          "Mobile": "9876543210",
+          "Date of birth": "1990-05-17",
+          "Subjects": "Physics",
+          "Hobbies": "Reading, Music",
+          "Picture": "avatar.png",
+          "Address": "12 Analytical Engine Street",
+          "State & City": "Haryana, Karnal"
+        }
+      }
+    },
+    {
+      "id": "TC-FORM-002",
+      "title": "Inscription minimale : seuls nom, genre et mobile",
+      "severity": "normal",
+      "data": { "firstName": "Alan", "lastName": "Turing", "gender": "male", "mobile": "9123456780" },
+      "expected": {
+        "summary": {
+          "Name": "Alan Turing",
+          "Gender": "Male",
+          "Mobile": "9123456780",
+          "Subjects": "—",
+          "Hobbies": "—",
+          "Picture": "—",
+          "State & City": "—"
+        }
+      }
+    },
+    {
+      "id": "TC-FORM-003",
+      "title": "E-mail mal formé signalé comme invalide par le navigateur",
+      "description": "Observation d'exploration : le site signale le champ (contrainte HTML5 type=email) mais ne bloque pas la soumission, et le récapitulatif affiche la valeur erronée. Le cas vérifie le signalement ; le comportement de soumission est à confirmer avec le responsable produit.",
+      "severity": "minor",
+      "tags": ["@negative"],
+      "data": {
+        "firstName": "Grace",
+        "lastName": "Hopper",
+        "email": "grace.hopper.example.com",
+        "gender": "female",
+        "mobile": "9000000001"
+      },
+      "expected": { "invalidFields": ["email"] }
+    }
+  ]
+}

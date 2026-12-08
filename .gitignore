@@ -1,0 +1,30 @@
+# Dépendances et compilation
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Résultats d'exécution (régénérés à chaque campagne)
+**/allure-results/
+**/allure-report/
+**/allure-history/
+**/test-results/
+**/reports/
+**/playwright-report/
+**/blob-report/
+.cache/
+.allure-agent/
+**/.allure-agent/
+
+# Secrets : seul .env.example est versionné
+.env
+.env.*
+!.env.example
+
+# Outils
+.DS_Store
+*.log
+.vscode/*
+!.vscode/mcp.json
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json

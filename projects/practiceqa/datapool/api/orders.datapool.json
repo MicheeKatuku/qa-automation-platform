@@ -1,0 +1,82 @@
+{
+  "scenario": {
+    "id": "SC-API-ORDERS",
+    "title": "Passage de commande (POST /api/orders)",
+    "epic": "API — Practice REST API",
+    "feature": "Commandes",
+    "story": "Commander des produits en stock",
+    "layer": "api",
+    "owner": "equipe-qa",
+    "specification": "scenarios/api/orders.scenario.md",
+    "description": "Total attendu = somme des quantités × prix unitaires. Prix de référence : Wireless Mouse (id 1) 799, Clean Code (id 8) 899, Water Bottle (id 24) 399 ; Mechanical Keyboard (id 2) est en rupture.",
+    "tags": ["@orders"]
+  },
+  "cases": [
+    {
+      "id": "TC-API-ORD-001",
+      "title": "Commande de deux produits : total = Σ quantité × prix unitaire",
+      "severity": "blocker",
+      "tags": ["@smoke"],
+      "data": {
+        "actor": "ravi",
+        "items": [
+          { "productId": 1, "quantity": 2 },
+          { "productId": 8, "quantity": 1 }
+        ]
+      },
+      "expected": { "status": 201, "total": 2497 }
+    },
+    {
+      "id": "TC-API-ORD-002",
+      "title": "Rejeu avec la même clé d’idempotence : même commande, pas de doublon",
+      "severity": "critical",
+      "data": {
+        "actor": "meera",
+        "items": [{ "productId": 24, "quantity": 1 }],
+        "idempotencyKey": "order-${uniq:8}",
+        "replay": true
+      },
+      "expected": { "status": 201, "total": 399 }
+    },
+    {
+      "id": "TC-API-ORD-003",
+      "title": "Produit en rupture : 409 OUT_OF_STOCK",
+      "severity": "normal",
+      "tags": ["@negative"],
+      "data": { "actor": "ravi", "items": [{ "productId": 2, "quantity": 1 }] },
+      "expected": { "status": 409, "errorCode": "OUT_OF_STOCK" }
+    },
+    {
+      "id": "TC-API-ORD-004",
+      "title": "Quantité supérieure à 10 : 422 sur la quantité",
+      "severity": "minor",
+      "tags": ["@negative"],
+      "data": { "actor": "ravi", "items": [{ "productId": 1, "quantity": 11 }] },
+      "expected": { "status": 422, "errorCode": "VALIDATION_FAILED", "errorFields": ["items[0].quantity"] }
+    },
+    {
+      "id": "TC-API-ORD-005",
+      "title": "Produit inexistant : 422 sur l’identifiant produit",
+      "severity": "minor",
+      "tags": ["@negative"],
+      "data": { "actor": "ravi", "items": [{ "productId": 999, "quantity": 1 }] },
+      "expected": { "status": 422, "errorCode": "VALIDATION_FAILED", "errorFields": ["items[0].productId"] }
+    },
+    {
+      "id": "TC-API-ORD-006",
+      "title": "Panier vide : 422 sur « items »",
+      "severity": "minor",
+      "tags": ["@negative"],
+      "data": { "actor": "meera", "items": [] },
+      "expected": { "status": 422, "errorCode": "VALIDATION_FAILED", "errorFields": ["items"] }
+    },
+    {
+      "id": "TC-API-ORD-007",
+      "title": "Commande anonyme refusée : 401",
+      "severity": "critical",
+      "tags": ["@negative", "@security"],
+      "data": { "actor": "anonymous", "items": [{ "productId": 1, "quantity": 1 }] },
+      "expected": { "status": 401, "errorCode": "UNAUTHORIZED" }
+    }
+  ]
+}

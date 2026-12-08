@@ -1,0 +1,77 @@
+{
+  "scenario": {
+    "id": "SC-API-AUTH",
+    "title": "Authentification par jeton (POST /api/auth/login)",
+    "epic": "API — Practice REST API",
+    "feature": "Authentification",
+    "story": "Obtenir un jeton Bearer et l’utiliser",
+    "layer": "api",
+    "owner": "equipe-qa",
+    "specification": "scenarios/api/auth.scenario.md",
+    "tags": ["@auth"]
+  },
+  "cases": [
+    {
+      "id": "TC-API-AUTH-001",
+      "title": "Administrateur authentifié, jeton accepté par /api/auth/me",
+      "severity": "blocker",
+      "tags": ["@smoke"],
+      "data": { "username": "admin", "password": "${env:PRACTICE_API_ADMIN_PASSWORD:-Admin@123}" },
+      "expected": { "status": 200, "role": "admin" }
+    },
+    {
+      "id": "TC-API-AUTH-002",
+      "title": "Client authentifié avec le rôle « customer »",
+      "severity": "critical",
+      "data": { "username": "ravi", "password": "${env:PRACTICE_API_RAVI_PASSWORD:-Ravi@123}" },
+      "expected": { "status": 200, "role": "customer" }
+    },
+    {
+      "id": "TC-API-AUTH-003",
+      "title": "Identifiant insensible à la casse (MEERA)",
+      "severity": "minor",
+      "data": { "username": "MEERA", "password": "${env:PRACTICE_API_MEERA_PASSWORD:-Meera@123}" },
+      "expected": { "status": 200, "role": "customer" }
+    },
+    {
+      "id": "TC-API-AUTH-004",
+      "title": "Mot de passe erroné : 401 INVALID_CREDENTIALS",
+      "severity": "critical",
+      "tags": ["@negative"],
+      "data": { "username": "ravi", "password": "not-the-password" },
+      "expected": { "status": 401, "errorCode": "INVALID_CREDENTIALS" }
+    },
+    {
+      "id": "TC-API-AUTH-005",
+      "title": "Utilisateur inconnu : 401 INVALID_CREDENTIALS",
+      "severity": "normal",
+      "tags": ["@negative"],
+      "data": { "username": "ghost", "password": "Ghost@123" },
+      "expected": { "status": 401, "errorCode": "INVALID_CREDENTIALS" }
+    },
+    {
+      "id": "TC-API-AUTH-006",
+      "title": "Mot de passe absent : 400 VALIDATION_FAILED",
+      "severity": "normal",
+      "tags": ["@negative"],
+      "data": { "username": "ravi" },
+      "expected": { "status": 400, "errorCode": "VALIDATION_FAILED" }
+    },
+    {
+      "id": "TC-API-AUTH-007",
+      "title": "Corps texte au lieu de JSON : 415 UNSUPPORTED_MEDIA_TYPE",
+      "severity": "minor",
+      "tags": ["@negative"],
+      "data": { "rawBody": "username=ravi&password=Ravi@123", "contentType": "text/plain" },
+      "expected": { "status": 415, "errorCode": "UNSUPPORTED_MEDIA_TYPE" }
+    },
+    {
+      "id": "TC-API-AUTH-008",
+      "title": "JSON mal formé : 400 INVALID_JSON",
+      "severity": "minor",
+      "tags": ["@negative"],
+      "data": { "rawBody": "{\"username\": \"ravi\", ", "contentType": "application/json" },
+      "expected": { "status": 400, "errorCode": "INVALID_JSON" }
+    }
+  ]
+}

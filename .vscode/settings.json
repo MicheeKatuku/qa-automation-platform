@@ -1,0 +1,24 @@
+{
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  },
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.preferences.importModuleSpecifier": "relative",
+  "files.associations": {
+    "*.datapool.json": "json"
+  },
+  "playwright.reuseBrowser": true,
+  "playwright.showTrace": false,
+  "chat.useAgentsMdFile": true,
+  "chat.promptFiles": true,
+  "github.copilot.chat.codeGeneration.useInstructionFiles": true,
+  "search.exclude": {
+    "**/allure-report": true,
+    "**/allure-results": true,
+    "**/test-results": true,
+    "**/reports": true,
+    "**/dist": true
+  }
+}

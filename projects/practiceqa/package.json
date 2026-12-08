@@ -1,0 +1,31 @@
+{
+  "name": "@qa/practiceqa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Projet de test de www.practiceqaautomation.com (Web, API, hybride) bâti sur le harnais @qa/core.",
+  "license": "MIT",
+  "scripts": {
+    "pretest": "npm run build -w @qa/core --prefix ../..",
+    "test": "playwright test",
+    "test:web": "playwright test --project=\"web-*\"",
+    "test:api": "playwright test --project=api",
+    "test:hybrid": "playwright test --project=hybrid",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:api:buggy": "cross-env PRACTICE_API_MODE=buggy playwright test --project=api",
+    "test:demo-failure": "cross-env DEMO_FAILURES=1 playwright test --grep @demo-failure",
+    "test:ui": "playwright test --ui",
+    "test:list": "playwright test --list",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "report": "allure generate ./allure-results --clean",
+    "report:open": "allure open ./allure-report",
+    "report:html": "playwright show-report reports/playwright-html",
+    "clean": "rm -rf allure-results allure-report test-results reports blob-report",
+    "test:sentinel": "node scripts/check-bug-detection.mjs"
+  },
+  "dependencies": {
+    "@qa/core": "1.0.0"
+  },
+  "devDependencies": {
+    "cross-env": "10.1.0"
+  }
+}

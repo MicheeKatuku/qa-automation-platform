@@ -1,0 +1,190 @@
+# Pipeline de référence : qualité du code → tests répartis en shards → rapport Allure consolidé.
+# Les pipelines GitLab, Jenkins et Azure suivent la même structure (voir docs/ci-cd.md).
+name: Tests E2E
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Nuit des jours ouvrés : campagne complète sur les trois moteurs de navigateur.
+    - cron: '17 2 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      browsers:
+        description: Navigateurs, séparés par des virgules (chromium, firefox, webkit)
+        default: chromium
+      grep:
+        description: Filtre optionnel (ex. @smoke, TC-LOGIN-003, SC-API-ORDERS)
+        default: ''
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+# Moindre privilège : chaque job ne reçoit que ce dont il a besoin.
+permissions:
+  contents: read
+
+env:
+  CI: 'true'
+
+jobs:
+  quality:
+    name: Qualité (lint, format, types, audit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run ci:verify
+      - name: Audit des dépendances (vulnérabilités élevées ou critiques)
+        run: npm audit --audit-level=high
+
+  sentinel:
+    name: Sentinelle (la suite API détecte-t-elle les anomalies connues ?)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:sentinel
+
+  e2e:
+    name: Tests · shard ${{ matrix.shard }}/${{ strategy.job-total }}
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      # Image officielle : navigateurs et dépendances système déjà installés.
+      # Sa version DOIT suivre celle de @playwright/test (Dependabot ne la met pas à jour seul).
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      options: --ipc=host
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      # Firefox refuse de démarrer si HOME n'appartient pas à l'utilisateur du conteneur.
+      HOME: /root
+      BROWSERS: ${{ inputs.browsers || (github.event_name == 'schedule' && 'chromium,firefox,webkit') || 'chromium' }}
+      # Entrée utilisateur transmise par variable, jamais interpolée dans le script (injection de commande).
+      GREP: ${{ inputs.grep }}
+      # Secrets facultatifs : absents, ils sont ignorés et les valeurs par défaut s'appliquent.
+      PQA_KEY: ${{ secrets.PQA_KEY }}
+      PQA_STUDENT_PASSWORD: ${{ secrets.PQA_STUDENT_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ hashFiles('package-lock.json') }}
+      - run: npm ci
+      - run: npm run build
+      - name: Tests Playwright
+        working-directory: projects/practiceqa
+        run: npx playwright test --shard=${{ matrix.shard }}/${{ strategy.job-total }} ${GREP:+--grep "$GREP"}
+      - name: Résultats Allure du shard
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-${{ matrix.shard }}
+          path: projects/practiceqa/allure-results
+          retention-days: 7
+      - name: Rapport blob du shard
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: blob-report-${{ matrix.shard }}
+          path: projects/practiceqa/reports/blob
+          retention-days: 7
+
+  report:
+    name: Rapport Allure consolidé
+    needs: e2e
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Garde-fou contre une campagne vide (filtre ou shard mal configuré) ; ignoré si un filtre est demandé.
+      MIN_TESTS: ${{ inputs.grep && '1' || vars.ALLURE_MIN_TESTS || '58' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Fusion des résultats Allure des shards
+        uses: actions/download-artifact@v4
+        with:
+          pattern: allure-results-*
+          path: projects/practiceqa/allure-results
+          merge-multiple: true
+      - name: Fusion des rapports blob des shards
+        uses: actions/download-artifact@v4
+        with:
+          pattern: blob-report-*
+          path: projects/practiceqa/reports/blob
+          merge-multiple: true
+      - name: Historique Allure (tendances, tests instables)
+        uses: actions/cache@v4
+        with:
+          path: projects/practiceqa/allure-history
+          key: allure-history-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: allure-history-${{ github.ref_name }}-
+      - name: Rapport HTML Playwright fusionné
+        working-directory: projects/practiceqa
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: reports/playwright-html
+        run: npx playwright merge-reports --reporter html ./reports/blob
+      - name: Génération du rapport Allure
+        working-directory: projects/practiceqa
+        run: npm run report
+      - name: Seuil de qualité Allure
+        working-directory: projects/practiceqa
+        run: npx allure quality-gate ./allure-results --max-failures 0 --min-tests-count "$MIN_TESTS"
+      - name: Rapport Allure (artefact)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: projects/practiceqa/allure-report
+          retention-days: 30
+      - name: Rapport HTML Playwright (artefact)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-html-report
+          path: projects/practiceqa/reports/playwright-html
+          retention-days: 30
+      - name: Préparation de la publication GitHub Pages
+        # Publication volontaire (variable de dépôt) : sur un dépôt privé, un site Pages peut être public.
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && vars.PUBLISH_REPORT_TO_PAGES == 'true' }}
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: projects/practiceqa/allure-report
+
+  pages:
+    name: Publication du rapport (GitHub Pages)
+    needs: report
+    if: ${{ !cancelled() && needs.report.result != 'skipped' && github.ref == 'refs/heads/main' && vars.PUBLISH_REPORT_TO_PAGES == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

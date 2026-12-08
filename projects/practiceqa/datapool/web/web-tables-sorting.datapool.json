@@ -1,0 +1,58 @@
+{
+  "scenario": {
+    "id": "SC-WEB-TABLE-SORT",
+    "title": "Tri d’un tableau paginé (identifiants, montants, dates)",
+    "epic": "Web — Éléments",
+    "feature": "Web Tables",
+    "story": "Trier les commandes selon une colonne",
+    "layer": "web",
+    "owner": "equipe-qa",
+    "specification": "scenarios/web/web-tables.scenario.md",
+    "description": "Le tri s'applique à toutes les pages. Pièges vérifiés : tri naturel des identifiants (ORD-9 avant ORD-10), montants en roupies triés numériquement, dates triées chronologiquement, montants vides toujours en dernier.",
+    "tags": ["@tables"]
+  },
+  "cases": [
+    {
+      "id": "TC-TABLE-SORT-001",
+      "title": "Identifiants triés en ordre naturel croissant",
+      "severity": "critical",
+      "tags": ["@smoke"],
+      "data": { "column": "id", "clicks": 1 },
+      "expected": {
+        "summary": "Sorted by Order ID (ascending)",
+        "firstOrderIds": ["ORD-1", "ORD-2", "ORD-3", "ORD-4", "ORD-7"]
+      }
+    },
+    {
+      "id": "TC-TABLE-SORT-002",
+      "title": "Identifiants triés en ordre naturel décroissant",
+      "severity": "normal",
+      "data": { "column": "id", "clicks": 2 },
+      "expected": {
+        "summary": "Sorted by Order ID (descending)",
+        "firstOrderIds": ["ORD-30", "ORD-21", "ORD-18", "ORD-15", "ORD-12"]
+      }
+    },
+    {
+      "id": "TC-TABLE-SORT-003",
+      "title": "Montants triés numériquement, du plus petit au plus grand",
+      "severity": "critical",
+      "data": { "column": "amount", "clicks": 1 },
+      "expected": { "summary": "Sorted by Amount (ascending)", "firstOrderIds": ["ORD-2", "ORD-21", "ORD-30"] }
+    },
+    {
+      "id": "TC-TABLE-SORT-004",
+      "title": "Montants triés numériquement, du plus grand au plus petit",
+      "severity": "normal",
+      "data": { "column": "amount", "clicks": 2 },
+      "expected": { "summary": "Sorted by Amount (descending)", "firstOrderIds": ["ORD-10", "ORD-12", "ORD-18"] }
+    },
+    {
+      "id": "TC-TABLE-SORT-005",
+      "title": "Dates triées chronologiquement (2025 avant 2026)",
+      "severity": "normal",
+      "data": { "column": "date", "clicks": 1 },
+      "expected": { "summary": "Sorted by Order date (ascending)", "firstOrderIds": ["ORD-21", "ORD-3", "ORD-30"] }
+    }
+  ]
+}

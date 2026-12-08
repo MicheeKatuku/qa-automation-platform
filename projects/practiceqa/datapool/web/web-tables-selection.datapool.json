@@ -1,0 +1,37 @@
+{
+  "scenario": {
+    "id": "SC-WEB-TABLE-SELECT",
+    "title": "Sélection de lignes par le contenu d’autres cellules",
+    "epic": "Web — Éléments",
+    "feature": "Web Tables",
+    "story": "Cocher un employé repéré par son nom, son équipe ou sa ville",
+    "layer": "web",
+    "owner": "equipe-qa",
+    "specification": "scenarios/web/web-tables.scenario.md",
+    "tags": ["@tables"]
+  },
+  "cases": [
+    {
+      "id": "TC-TABLE-SEL-001",
+      "title": "Sélection d’un employé par son nom",
+      "severity": "normal",
+      "tags": ["@smoke"],
+      "data": { "rows": [["Farah Siddiqui"]] },
+      "expected": { "selectedText": "Selected: EMP-1043" }
+    },
+    {
+      "id": "TC-TABLE-SEL-002",
+      "title": "Sélection de deux employés : l’ordre de sélection est conservé",
+      "severity": "normal",
+      "data": { "rows": [["Farah Siddiqui"], ["Ananya Iyer"]] },
+      "expected": { "selectedText": "Selected: EMP-1043, EMP-1041" }
+    },
+    {
+      "id": "TC-TABLE-SEL-003",
+      "title": "Sélection par équipe et ville combinées (QA Engineering à Pune)",
+      "severity": "minor",
+      "data": { "rows": [["QA Engineering", "Pune"]] },
+      "expected": { "selectedText": "Selected: EMP-1046" }
+    }
+  ]
+}
