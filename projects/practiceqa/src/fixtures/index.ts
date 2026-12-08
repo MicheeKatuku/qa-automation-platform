@@ -43,7 +43,18 @@ export const test = coreTest.extend<PageFixtures & ApiFixtures, WorkerFixtures>(
   loginPage: async ({ page }, use) => use(new LoginFormPage(page)),
   practiceFormPage: async ({ page }, use) => use(new PracticeFormPage(page)),
   webTablesPage: async ({ page }, use) => use(new WebTablesPage(page)),
-  apiConsolePage: async ({ page }, use) => use(new ApiConsolePage(page)),
+  /*
+   * La console du site (page publique HTTPS) appelle le serveur d'API local du worker (http://127.0.0.1:<port>).
+   * Les Chromium récents soumettent cet accès au réseau local à une permission (« Local Network Access ») qu'un
+   * utilisateur accorderait via une invite ; en automatisation, on l'accorde explicitement, à l'origine du site
+   * uniquement. Les autres moteurs ne connaissent pas cette permission et n'appliquent pas cette restriction.
+   */
+  apiConsolePage: async ({ page, context, browserName }, use) => {
+    if (browserName === 'chromium') {
+      await context.grantPermissions(['local-network-access'], { origin: new URL(env.BASE_URL).origin });
+    }
+    await use(new ApiConsolePage(page));
+  },
 
   practiceApiServer: [
     async ({}, use, workerInfo) => {
