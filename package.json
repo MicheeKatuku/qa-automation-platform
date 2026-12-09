@@ -13,7 +13,7 @@
   },
   "scripts": {
     "build": "npm run build -w @qa/core",
-    "typecheck": "npm run build && npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run build && npm run typecheck -w @qa/practiceqa",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
@@ -25,7 +25,7 @@
     "test:smoke": "npm run test:smoke -w @qa/practiceqa --",
     "test:api:buggy": "npm run test:api:buggy -w @qa/practiceqa --",
     "test:sentinel": "npm run test:sentinel -w @qa/practiceqa",
-    "check:traceability": "npm run check:traceability --workspaces --if-present",
+    "check:traceability": "npm run check:traceability -w @qa/practiceqa",
     "browsers:install": "npm run build && npm run browsers:install -w @qa/practiceqa --",
     "test:demo-failure": "npm run test:demo-failure -w @qa/practiceqa --",
     "report": "npm run report -w @qa/practiceqa",
