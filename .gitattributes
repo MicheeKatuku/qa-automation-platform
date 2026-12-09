@@ -1,0 +1,9 @@
+# Fins de ligne LF partout, y compris sous Windows (core.autocrlf=true par défaut avec Git for Windows).
+# Prettier exige LF (.prettierrc.json), et le serveur d'API embarqué est contrôlé par empreinte SHA-256.
+* text=auto eol=lf
+
+# Fichiers binaires : jamais convertis.
+*.png binary
+*.jpg binary
+*.pdf binary
+*.zip binary

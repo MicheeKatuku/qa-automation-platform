@@ -12,7 +12,8 @@
 
 Le fichier est versionné ici plutôt que téléchargé à chaque exécution : la CI ne dépend pas de la
 disponibilité du site, et toute modification passe par une revue de code. Les tests vérifient son
-empreinte SHA-256 avant de le démarrer ; un fichier altéré bloque l'exécution.
+empreinte SHA-256 avant de le démarrer ; un fichier altéré bloque l'exécution. Les fins de ligne sont
+ramenées à LF avant le calcul : une extraction Git sous Windows (CRLF) n'est pas une altération.
 
 Mise à jour : télécharger la nouvelle version depuis la page officielle, comparer l'empreinte avec
 celle affichée sous « Verify the download », relire le diff, puis mettre à jour la constante

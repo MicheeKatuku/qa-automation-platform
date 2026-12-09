@@ -20,9 +20,16 @@ export interface PracticeApiServer {
   stop(): Promise<void>;
 }
 
-/** Contrôle d'intégrité : on n'exécute jamais un script tiers dont l'empreinte a changé. */
+/**
+ * Contrôle d'intégrité : on n'exécute jamais un script tiers dont l'empreinte a changé.
+ *
+ * L'empreinte officielle est celle du fichier en fins de ligne LF. Une extraction Git sous Windows
+ * (core.autocrlf) le réécrit en CRLF sans changer une ligne de code : on ramène donc CRLF à LF avant
+ * le calcul. Toute autre modification, même d'un caractère, reste détectée.
+ */
 export function verifyPracticeApiScript(): void {
-  const digest = createHash('sha256').update(fs.readFileSync(PRACTICE_API_SCRIPT)).digest('hex');
+  const content = fs.readFileSync(PRACTICE_API_SCRIPT, 'utf8').replace(/\r\n/g, '\n');
+  const digest = createHash('sha256').update(content, 'utf8').digest('hex');
   if (digest !== PRACTICE_API_SHA256) {
     throw new Error(
       `Empreinte inattendue pour ${PRACTICE_API_SCRIPT}\n  attendue : ${PRACTICE_API_SHA256}\n  obtenue  : ${digest}\n` +
