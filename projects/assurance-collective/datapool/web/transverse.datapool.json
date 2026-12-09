@@ -1,0 +1,199 @@
+{
+  "scenario": {
+    "id": "SC-AC-TRANSVERSE",
+    "title": "Qualités transverses du portail",
+    "epic": "Qualités transverses",
+    "feature": "Langue, accessibilité et robustesse",
+    "story": "Un portail utilisable par tous, partout",
+    "layer": "web",
+    "owner": "equipe-qa",
+    "specification": "scenarios/web/transverse.scenario.md",
+    "description": "Bilinguisme, accessibilité (WCAG 2.1 AA), affichage mobile, robustesse face au réseau, absence d’erreurs JavaScript et consentement aux témoins. La plupart des cas s’exécutent sur la page de connexion, sans compte.",
+    "tags": ["@transverse"]
+  },
+  "cases": [
+    {
+      "id": "TC-AC-TRV-001",
+      "title": "Passer du français à l’anglais conserve la page en cours",
+      "severity": "normal",
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : emplacement et libellé du sélecteur de langue.",
+      "data": {
+        "start": "la page de connexion est affichée (accès par l’espace membre)",
+        "actions": ["il passe l’interface en anglais", "il ouvre ensuite une autre page"]
+      },
+      "expected": {
+        "observable": ["la même page s’affiche en anglais", "le choix de langue est conservé à la page suivante"],
+        "toConfirm": ["emplacement et libellé du sélecteur de langue"]
+      }
+    },
+    {
+      "id": "TC-AC-TRV-002",
+      "title": "Aucun texte n’est laissé non traduit",
+      "severity": "minor",
+      "enabled": false,
+      "skipReason": "À automatiser : aucune valeur à relever, Page Object et script à écrire.",
+      "data": {
+        "start": "la page de connexion est affichée (accès par l’espace membre)",
+        "actions": ["il parcourt la page dans chaque langue"]
+      },
+      "expected": {
+        "observable": ["aucune clé brute (ex. « login.submit ») ni texte de l’autre langue n’apparaît"],
+        "toConfirm": []
+      }
+    },
+    {
+      "id": "TC-AC-TRV-003",
+      "title": "La page de connexion respecte WCAG 2.1 AA",
+      "severity": "critical",
+      "tags": ["@accessibilite"],
+      "enabled": false,
+      "skipReason": "À automatiser : ajouter la dépendance @axe-core/playwright, absente du dépôt.",
+      "data": {
+        "start": "la page de connexion est affichée (accès par l’espace membre)",
+        "actions": ["on analyse la page avec axe-core (règles WCAG 2.1 A et AA)"]
+      },
+      "expected": {
+        "observable": ["aucune violation critique ou sérieuse", "chaque champ a un libellé accessible"],
+        "toConfirm": ["niveau de conformité visé par iA"]
+      }
+    },
+    {
+      "id": "TC-AC-TRV-004",
+      "title": "Le formulaire de connexion s’utilise au clavier",
+      "severity": "normal",
+      "tags": ["@accessibilite"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : ordre réel de tabulation (en-tête, bannière de témoins).",
+      "data": {
+        "start": "la page de connexion est affichée (accès par l’espace membre)",
+        "actions": ["il parcourt la page avec la touche Tab"]
+      },
+      "expected": {
+        "observable": [
+          "l’ordre suit la lecture : nom d’utilisateur, mot de passe, « Me connecter », liens d’aide",
+          "le focus est toujours visible"
+        ],
+        "toConfirm": ["ordre réel de tabulation (en-tête, bannière de témoins)"]
+      }
+    },
+    {
+      "id": "TC-AC-TRV-005",
+      "title": "La page de connexion s’affiche correctement sur téléphone",
+      "severity": "normal",
+      "enabled": false,
+      "skipReason": "À automatiser : aucune valeur à relever, Page Object et script à écrire.",
+      "data": {
+        "start": "la page de connexion est affichée dans une fenêtre de 390 × 844 (téléphone)",
+        "actions": ["il remplit le formulaire"]
+      },
+      "expected": {
+        "observable": [
+          "le formulaire est lisible sans zoom ni défilement horizontal",
+          "les cibles tactiles mesurent au moins 44 px"
+        ],
+        "toConfirm": []
+      }
+    },
+    {
+      "id": "TC-AC-TRV-006",
+      "title": "Chaque page a un titre d’onglet qui la nomme",
+      "severity": "minor",
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : titres actuels des pages.",
+      "data": {
+        "start": "la page de connexion est affichée (accès par l’espace membre)",
+        "actions": ["il ouvre successivement les pages du portail"]
+      },
+      "expected": {
+        "observable": ["le titre de l’onglet nomme la page (connexion, contrats, documents…)"],
+        "toConfirm": ["titres actuels des pages"]
+      }
+    },
+    {
+      "id": "TC-AC-TRV-007",
+      "title": "Les liens externes ouvrent un onglet sans exposer la page d’origine",
+      "severity": "minor",
+      "tags": ["@securite"],
+      "enabled": false,
+      "skipReason": "À automatiser : aucune valeur à relever, Page Object et script à écrire.",
+      "data": {
+        "start": "la page de connexion est affichée (accès par l’espace membre)",
+        "actions": ["on inspecte les liens qui ouvrent un nouvel onglet"]
+      },
+      "expected": {
+        "observable": ["chacun porte rel=\"noopener\" (ou noreferrer)"],
+        "toConfirm": []
+      }
+    },
+    {
+      "id": "TC-AC-TRV-008",
+      "title": "Une coupure réseau produit un message compréhensible",
+      "severity": "minor",
+      "enabled": false,
+      "skipReason": "À automatiser : aucune valeur à relever, Page Object et script à écrire.",
+      "data": {
+        "start": "la page de connexion est affichée (accès par l’espace membre)",
+        "actions": [
+          "le réseau est coupé une fois la page chargée (simulé par Playwright : rien ne part vers le portail)",
+          "il saisit des identifiants fictifs et clique sur « Me connecter »"
+        ]
+      },
+      "expected": {
+        "observable": ["un message compréhensible s’affiche, jamais une page blanche ni une erreur brute"],
+        "toConfirm": []
+      }
+    },
+    {
+      "id": "TC-AC-TRV-009",
+      "title": "La page de connexion se charge sans erreur JavaScript",
+      "severity": "normal",
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : erreurs tierces tolérées (mesure d’audience, clavardage).",
+      "data": {
+        "start": "aucune session n’est ouverte",
+        "actions": ["il ouvre l’espace membre et attend la page de connexion"]
+      },
+      "expected": {
+        "observable": [
+          "la console ne contient aucune erreur",
+          "aucune requête vers les domaines du portail n’échoue (4xx, 5xx)"
+        ],
+        "toConfirm": ["erreurs tierces tolérées (mesure d’audience, clavardage)"]
+      }
+    },
+    {
+      "id": "TC-AC-TRV-010",
+      "title": "Refuser les témoins non essentiels laisse le portail utilisable",
+      "severity": "minor",
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : existence d’une bannière de consentement ; liste des témoins essentiels.",
+      "data": {
+        "start": "aucune session n’est ouverte, aucun consentement enregistré",
+        "actions": [
+          "il refuse les témoins non essentiels dans la bannière de consentement",
+          "il ouvre la page de connexion"
+        ]
+      },
+      "expected": {
+        "observable": ["le portail reste pleinement utilisable", "aucun témoin de mesure d’audience n’est déposé"],
+        "toConfirm": ["existence d’une bannière de consentement", "liste des témoins essentiels"]
+      }
+    },
+    {
+      "id": "TC-AC-TRV-011",
+      "title": "Le formulaire de connexion est vite utilisable",
+      "severity": "minor",
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : seuil retenu par l’équipe.",
+      "data": {
+        "start": "aucune session n’est ouverte",
+        "actions": ["il ouvre l’espace membre"]
+      },
+      "expected": {
+        "observable": ["le bouton « Me connecter » est utilisable en moins de 3 secondes"],
+        "toConfirm": ["seuil retenu par l’équipe"]
+      }
+    }
+  ]
+}

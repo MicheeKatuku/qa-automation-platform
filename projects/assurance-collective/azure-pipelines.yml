@@ -1,0 +1,115 @@
+# Assurance collective : campagne Azure Pipelines, LANCEMENT MANUEL UNIQUEMENT.
+#
+# La cible est un portail réel, avec un compte réel : aucun déclenchement sur push, sur PR ni à heure fixe.
+# Chaque exécution ouvre une vraie session ; on la décide, on ne la subit pas.
+#
+# Mise en place (Azure DevOps, tout dans le navigateur) :
+#   1. Pipelines > New pipeline > dépôt > « Existing Azure Pipelines YAML file » > ce fichier.
+#   2. Pipelines > Library > groupe de variables « assurance-collective » :
+#        AC_USERNAME, AC_PASSWORD (cadenas : valeurs secrètes), AC_CONTRACT_ID (secret aussi : donnée personnelle).
+#      Autoriser le pipeline à utiliser le groupe, puis décommenter la ligne « group » plus bas.
+#   3. Run pipeline : choisir les navigateurs, l'environnement, et un filtre éventuel.
+# Sans le groupe, les cas qui exigent un compte sont ignorés avec la raison ; les autres s'exécutent.
+
+trigger: none
+pr: none
+
+parameters:
+  - name: browsers
+    displayName: Navigateurs (edge, chromium, firefox, safari ; Edge est prioritaire)
+    type: string
+    default: edge
+  - name: environment
+    displayName: Environnement ciblé (les cas @recette-uniquement ne s'exécutent qu'en recette)
+    type: string
+    default: production
+    values: [production, recette]
+  - name: grep
+    displayName: Filtre optionnel (@smoke, @connexion, TC-AC-CNX-005…)
+    type: string
+    default: ' '
+
+variables:
+  - name: CI
+    value: 'true'
+  - name: npm_config_cache
+    value: $(Pipeline.Workspace)/.npm
+  # Données personnelles à l'écran : capture seulement à l'étape qui échoue, ni trace ni vidéo.
+  - name: STEP_SCREENSHOTS
+    value: failure
+  # Décommenter après création du groupe de variables (étape 2) :
+  # - group: assurance-collective
+
+pool:
+  vmImage: ubuntu-latest
+
+stages:
+  - stage: Verify
+    displayName: Qualité statique
+    jobs:
+      - job: Quality
+        displayName: Lint, format, types, traçabilité
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: '22.x'
+          - task: Cache@2
+            inputs:
+              key: 'npm | "$(Agent.OS)" | package-lock.json'
+              path: $(npm_config_cache)
+          - script: npm ci --no-audit
+          - script: npm run ci:verify
+
+  - stage: Test
+    displayName: Campagne Assurance collective
+    dependsOn: Verify
+    jobs:
+      # Un seul job, un seul worker : un seul compte membre, jamais deux sessions simultanées.
+      - job: E2E
+        displayName: Tests Web
+        timeoutInMinutes: 30
+        variables:
+          BROWSERS: ${{ parameters.browsers }}
+          AC_ENVIRONMENT: ${{ parameters.environment }}
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: '22.x'
+          - task: Cache@2
+            inputs:
+              key: 'npm | "$(Agent.OS)" | package-lock.json'
+              path: $(npm_config_cache)
+          - script: npm ci --no-audit && npm run build
+            displayName: Installation et compilation du harnais
+          - script: npm run browsers:install -w @qa/assurance-collective -- --with-deps
+            displayName: Navigateurs de la campagne
+          - script: npx playwright test ${GREP:+--grep "$GREP"}
+            displayName: Tests Playwright
+            workingDirectory: projects/assurance-collective
+            env:
+              GREP: ${{ trim(parameters.grep) }}
+              # Les secrets ne sont jamais exposés automatiquement aux scripts : mappage explicite.
+              # Groupe absent : la macro reste « $(AC_USERNAME) », que le harnais traite comme une valeur absente.
+              AC_USERNAME: $(AC_USERNAME)
+              AC_PASSWORD: $(AC_PASSWORD)
+              AC_CONTRACT_ID: $(AC_CONTRACT_ID)
+          - task: PublishTestResults@2
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFormat: JUnit
+              testResultsFiles: projects/assurance-collective/reports/junit/results.xml
+              testRunTitle: Assurance collective ($(BROWSERS), $(AC_ENVIRONMENT))
+          - script: npm run report
+            condition: succeededOrFailed()
+            workingDirectory: projects/assurance-collective
+            displayName: Rapport Allure
+          - script: npx allure quality-gate ./allure-results --max-failures 0
+            workingDirectory: projects/assurance-collective
+            displayName: Seuil de qualité (aucun échec)
+          # Le rapport peut contenir des captures de l'espace membre : l'artefact reste dans le projet Azure DevOps,
+          # avec la rétention du pipeline ; ne pas le republier ailleurs.
+          - task: PublishPipelineArtifact@1
+            condition: succeededOrFailed()
+            inputs:
+              targetPath: projects/assurance-collective/allure-report
+              artifact: allure-report-assurance-collective

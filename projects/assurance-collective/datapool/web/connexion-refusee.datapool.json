@@ -1,0 +1,316 @@
+{
+  "scenario": {
+    "id": "SC-AC-CONNEXION-REFUSEE",
+    "title": "Connexion refusée, aide et récupération du compte",
+    "epic": "Accès à l’Espace Client",
+    "feature": "Connexion refusée et aide",
+    "story": "Être refusé sans danger et retrouver l’accès",
+    "layer": "web",
+    "owner": "equipe-qa",
+    "specification": "scenarios/web/connexion-refusee.scenario.md",
+    "description": "Tout ce qui se passe quand la connexion n’aboutit pas : messages de refus, validation des champs, verrouillage, liens d’aide et récupération du mot de passe. Les cas qui consomment des tentatives sur un compte réel sont réservés à la recette.",
+    "tags": ["@connexion"]
+  },
+  "cases": [
+    {
+      "id": "TC-AC-REF-001",
+      "title": "Mot de passe erroné : refus générique, aucune session ouverte",
+      "severity": "critical",
+      "tags": ["@negative", "@recette-uniquement"],
+      "enabled": false,
+      "skipReason": "Recette uniquement : chaque essai consomme une tentative sur le compte et rapproche du verrouillage.",
+      "data": {
+        "start": "la page de connexion est affichée (accès par l’espace membre)",
+        "actions": [
+          "il saisit le nom d’utilisateur du compte de test et un mot de passe erroné",
+          "il clique sur « Me connecter »"
+        ]
+      },
+      "expected": {
+        "observable": [
+          "un message de refus s’affiche, sans préciser lequel des deux champs est faux",
+          "l’utilisateur reste sur la page de connexion",
+          "aucune session de l’espace membre n’est ouverte"
+        ],
+        "toConfirm": ["texte exact du message de refus", "emplacement du message et son rôle ARIA (alert, status)"]
+      }
+    },
+    {
+      "id": "TC-AC-REF-002",
+      "title": "Nom d’utilisateur inconnu : même refus qu’un mot de passe erroné",
+      "severity": "critical",
+      "tags": ["@negative", "@securite"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : texte exact du message de refus.",
+      "data": {
+        "start": "la page de connexion est affichée (accès par l’espace membre)",
+        "actions": [
+          "il saisit un nom d’utilisateur inexistant, généré et unique, et un mot de passe quelconque",
+          "il clique sur « Me connecter »"
+        ]
+      },
+      "expected": {
+        "observable": [
+          "le message est identique, mot pour mot, à celui de TC-AC-REF-001",
+          "rien n’indique si le compte existe (protection contre l’énumération des comptes)"
+        ],
+        "toConfirm": ["texte exact du message de refus"]
+      }
+    },
+    {
+      "id": "TC-AC-REF-003",
+      "title": "Formulaire soumis vide",
+      "severity": "normal",
+      "tags": ["@negative"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : messages de validation exacts ; validation par le navigateur ou par le serveur.",
+      "data": {
+        "start": "la page de connexion est affichée (accès par l’espace membre)",
+        "actions": ["il clique sur « Me connecter » sans rien saisir"]
+      },
+      "expected": {
+        "observable": ["chaque champ vide est signalé, avec un message rattaché au champ", "la page ne change pas"],
+        "toConfirm": ["messages de validation exacts", "validation par le navigateur ou par le serveur"]
+      }
+    },
+    {
+      "id": "TC-AC-REF-004",
+      "title": "Nom d’utilisateur saisi, mot de passe vide",
+      "severity": "minor",
+      "tags": ["@negative"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : message de validation exact.",
+      "data": {
+        "start": "la page de connexion est affichée (accès par l’espace membre)",
+        "actions": ["il saisit un nom d’utilisateur et laisse le mot de passe vide", "il clique sur « Me connecter »"]
+      },
+      "expected": {
+        "observable": ["seul le champ « Mot de passe » est signalé obligatoire"],
+        "toConfirm": ["message de validation exact"]
+      }
+    },
+    {
+      "id": "TC-AC-REF-005",
+      "title": "Mot de passe saisi, nom d’utilisateur vide",
+      "severity": "minor",
+      "tags": ["@negative"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : message de validation exact.",
+      "data": {
+        "start": "la page de connexion est affichée (accès par l’espace membre)",
+        "actions": ["il saisit un mot de passe et laisse le nom d’utilisateur vide", "il clique sur « Me connecter »"]
+      },
+      "expected": {
+        "observable": ["seul le champ « Nom d’utilisateur » est signalé obligatoire"],
+        "toConfirm": ["message de validation exact"]
+      }
+    },
+    {
+      "id": "TC-AC-REF-006",
+      "title": "Espaces autour du nom d’utilisateur",
+      "severity": "minor",
+      "tags": ["@recette-uniquement"],
+      "enabled": false,
+      "skipReason": "Recette uniquement : un refus consommerait une tentative sur le compte.",
+      "data": {
+        "start": "la page de connexion est affichée (accès par l’espace membre)",
+        "actions": [
+          "il saisit le nom d’utilisateur du compte de test entouré d’espaces, et le bon mot de passe",
+          "il clique sur « Me connecter »"
+        ]
+      },
+      "expected": {
+        "observable": [
+          "la connexion aboutit (espaces ignorés) ou le refus est le refus générique, jamais une erreur technique"
+        ],
+        "toConfirm": ["règle retenue : espaces supprimés ou refus"]
+      }
+    },
+    {
+      "id": "TC-AC-REF-007",
+      "title": "Casse du nom d’utilisateur",
+      "severity": "minor",
+      "tags": ["@recette-uniquement"],
+      "enabled": false,
+      "skipReason": "Recette uniquement : un refus consommerait une tentative sur le compte.",
+      "data": {
+        "start": "la page de connexion est affichée (accès par l’espace membre)",
+        "actions": [
+          "il saisit le nom d’utilisateur du compte de test en majuscules, et le bon mot de passe",
+          "il clique sur « Me connecter »"
+        ]
+      },
+      "expected": {
+        "observable": ["le comportement suit la règle documentée (casse ignorée ou refus générique)"],
+        "toConfirm": ["règle retenue pour la casse du nom d’utilisateur"]
+      }
+    },
+    {
+      "id": "TC-AC-REF-008",
+      "title": "Verrouillage après des échecs répétés",
+      "severity": "critical",
+      "tags": ["@securite", "@recette-uniquement"],
+      "enabled": false,
+      "skipReason": "Recette uniquement : verrouille réellement le compte utilisé.",
+      "data": {
+        "start": "la page de connexion est affichée (accès par l’espace membre)",
+        "actions": [
+          "il échoue N fois de suite avec un mot de passe erroné sur le compte de test",
+          "il tente ensuite de se connecter avec le bon mot de passe"
+        ]
+      },
+      "expected": {
+        "observable": [
+          "le compte est verrouillé, ou les essais ralentis, après N échecs",
+          "un message indique comment retrouver l’accès",
+          "le bon mot de passe est refusé tant que dure le verrouillage"
+        ],
+        "toConfirm": ["seuil N", "durée du verrouillage", "procédure de déverrouillage du compte de test"]
+      }
+    },
+    {
+      "id": "TC-AC-REF-009",
+      "title": "La touche Entrée soumet le formulaire",
+      "severity": "normal",
+      "tags": ["@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser : aucune valeur à relever, Page Object et script à écrire.",
+      "data": {
+        "start": "la page de connexion est affichée (accès par l’espace membre)",
+        "actions": [
+          "il saisit les identifiants du compte « titulaire »",
+          "il appuie sur Entrée dans le champ « Mot de passe »"
+        ]
+      },
+      "expected": {
+        "observable": ["la connexion aboutit comme avec le bouton « Me connecter »"],
+        "toConfirm": []
+      }
+    },
+    {
+      "id": "TC-AC-REF-010",
+      "title": "« Mot de passe oublié? » ouvre la récupération du compte",
+      "severity": "normal",
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : adresse et titre de la page de récupération ; identifiant demandé.",
+      "data": {
+        "start": "la page de connexion est affichée (accès par l’espace membre)",
+        "actions": ["il clique sur « Mot de passe oublié? »"]
+      },
+      "expected": {
+        "observable": [
+          "une page de récupération s’ouvre et demande un identifiant (nom d’utilisateur ou courriel)",
+          "aucune information de compte n’est affichée"
+        ],
+        "toConfirm": ["adresse et titre de la page de récupération", "identifiant demandé"]
+      }
+    },
+    {
+      "id": "TC-AC-REF-011",
+      "title": "Récupération demandée pour un identifiant inconnu",
+      "severity": "normal",
+      "tags": ["@securite", "@recette-uniquement"],
+      "enabled": false,
+      "skipReason": "Recette uniquement : soumet une demande au fournisseur d’identité de production.",
+      "data": {
+        "start": "la page de récupération du compte est affichée",
+        "actions": ["il demande la réinitialisation pour un identifiant inexistant"]
+      },
+      "expected": {
+        "observable": [
+          "la réponse est la même que pour un identifiant connu (« si un compte existe, un courriel a été envoyé »)"
+        ],
+        "toConfirm": ["texte exact de la confirmation"]
+      }
+    },
+    {
+      "id": "TC-AC-REF-012",
+      "title": "Réinitialisation complète du mot de passe",
+      "severity": "critical",
+      "tags": ["@ecriture", "@recette-uniquement"],
+      "enabled": false,
+      "skipReason": "Recette uniquement : modifie le mot de passe du compte.",
+      "data": {
+        "start": "un compte de test dont la boîte courriel est accessible au test",
+        "actions": [
+          "il demande la réinitialisation du mot de passe",
+          "il ouvre le lien reçu par courriel",
+          "il choisit un nouveau mot de passe conforme",
+          "il se connecte avec le nouveau mot de passe"
+        ]
+      },
+      "expected": {
+        "observable": [
+          "le lien ne sert qu’une fois et expire",
+          "l’ancien mot de passe est refusé",
+          "le nouveau mot de passe ouvre l’espace membre"
+        ],
+        "toConfirm": [
+          "règles de complexité du mot de passe",
+          "durée de validité du lien",
+          "accès automatisé à la boîte courriel de test"
+        ]
+      }
+    },
+    {
+      "id": "TC-AC-REF-013",
+      "title": "« Besoin d’aide? » ouvre l’aide",
+      "severity": "minor",
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : nature et adresse de l’aide.",
+      "data": {
+        "start": "la page de connexion est affichée (accès par l’espace membre)",
+        "actions": ["il clique sur « Besoin d’aide? »"]
+      },
+      "expected": {
+        "observable": [
+          "une aide s’affiche (page, panneau ou coordonnées du service à la clientèle)",
+          "le formulaire de connexion reste accessible"
+        ],
+        "toConfirm": ["nature et adresse de l’aide"]
+      }
+    },
+    {
+      "id": "TC-AC-REF-014",
+      "title": "« Retour à la page de connexion » ramène au formulaire",
+      "severity": "minor",
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : contexte d’affichage de ce lien : page de connexion elle-même ou étape suivante.",
+      "data": {
+        "start": "la page de connexion est affichée (accès par l’espace membre)",
+        "actions": ["il clique sur « Retour à la page de connexion »"]
+      },
+      "expected": {
+        "observable": [
+          "le formulaire de connexion s’affiche, champs vides",
+          "la destination demandée est conservée (paramètre fromURI)"
+        ],
+        "toConfirm": ["contexte d’affichage de ce lien : page de connexion elle-même ou étape suivante"]
+      }
+    },
+    {
+      "id": "TC-AC-REF-015",
+      "title": "Vérification en deux étapes, si le portail l’exige",
+      "severity": "critical",
+      "tags": ["@securite", "@compte-reel"],
+      "enabled": false,
+      "skipReason": "À confirmer : la vérification en deux étapes n’apparaît pas sur la capture ; un code ne s’automatise qu’avec un compte de test prévu pour.",
+      "data": {
+        "start": "le compte « titulaire » est soumis à la vérification en deux étapes",
+        "actions": ["il se connecte avec le bon mot de passe", "il saisit d’abord un code erroné, puis le bon code"]
+      },
+      "expected": {
+        "observable": [
+          "un code est demandé avant tout accès à l’espace membre",
+          "le code erroné est refusé",
+          "l’espace membre n’est jamais accessible sans code valide"
+        ],
+        "toConfirm": [
+          "existence de la vérification en deux étapes sur ce portail",
+          "canal du code (texto, courriel, application)",
+          "compte de test exempté ou secret TOTP de test fourni par iA"
+        ]
+      }
+    }
+  ]
+}

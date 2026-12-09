@@ -1,0 +1,142 @@
+{
+  "scenario": {
+    "id": "SC-AC-DOCUMENTS",
+    "title": "Documents et formulaires du contrat",
+    "epic": "Espace membre",
+    "feature": "Documents et formulaires",
+    "story": "Consulter et télécharger les documents de mon contrat",
+    "layer": "web",
+    "owner": "equipe-qa",
+    "specification": "scenarios/web/documents.scenario.md",
+    "description": "Rubrique « documentsandforms » d’un contrat : affichage, classement, téléchargement de documents et de formulaires vierges, et protection des liens de téléchargement. Numéro de contrat : AC_CONTRACT_ID.",
+    "tags": ["@documents"]
+  },
+  "cases": [
+    {
+      "id": "TC-AC-DOC-001",
+      "title": "La rubrique « Documents et formulaires » s’affiche pour le contrat",
+      "severity": "critical",
+      "tags": ["@smoke", "@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : titre exact de la page ; présentation (liste, catégories, onglets).",
+      "data": {
+        "start": "le membre « titulaire » est connecté à son espace membre",
+        "actions": ["il ouvre « Documents et formulaires » du contrat AC_CONTRACT_ID"]
+      },
+      "expected": {
+        "observable": [
+          "la page s’affiche avec au moins un document",
+          "le titre de la page et le contrat courant sont indiqués"
+        ],
+        "toConfirm": ["titre exact de la page", "présentation (liste, catégories, onglets)"]
+      }
+    },
+    {
+      "id": "TC-AC-DOC-002",
+      "title": "Les documents sont classés par catégorie",
+      "severity": "normal",
+      "tags": ["@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : noms des catégories (brochure, formulaires de réclamation, avis…).",
+      "data": {
+        "start": "la rubrique « Documents et formulaires » est ouverte",
+        "actions": ["il parcourt la rubrique"]
+      },
+      "expected": {
+        "observable": ["chaque document est rangé sous une catégorie", "aucune catégorie vide n’est affichée"],
+        "toConfirm": ["noms des catégories (brochure, formulaires de réclamation, avis…)"]
+      }
+    },
+    {
+      "id": "TC-AC-DOC-003",
+      "title": "Un document du contrat se télécharge en PDF valide",
+      "severity": "critical",
+      "tags": ["@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : téléchargement ou ouverture dans le navigateur ; document de référence stable.",
+      "data": {
+        "start": "la rubrique « Documents et formulaires » est ouverte",
+        "actions": ["il clique sur le document de référence (brochure du régime)"]
+      },
+      "expected": {
+        "observable": [
+          "le fichier est téléchargé ou s’ouvre dans un nouvel onglet",
+          "c’est un PDF valide et non vide (signature %PDF)",
+          "son nom permet de le reconnaître"
+        ],
+        "toConfirm": ["téléchargement ou ouverture dans le navigateur", "document de référence stable"]
+      }
+    },
+    {
+      "id": "TC-AC-DOC-004",
+      "title": "Un formulaire vierge se télécharge dans la langue de l’interface",
+      "severity": "normal",
+      "tags": ["@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : formulaire de référence.",
+      "data": {
+        "start": "la rubrique « Documents et formulaires » est ouverte",
+        "actions": ["il clique sur un formulaire (ex. demande de règlement)"]
+      },
+      "expected": {
+        "observable": ["le formulaire est un PDF valide", "il est rédigé dans la langue de l’interface"],
+        "toConfirm": ["formulaire de référence"]
+      }
+    },
+    {
+      "id": "TC-AC-DOC-005",
+      "title": "La recherche filtre les documents par mot-clé",
+      "severity": "minor",
+      "tags": ["@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : existence d’une recherche ou d’un filtre dans la rubrique.",
+      "data": {
+        "start": "la rubrique « Documents et formulaires » est ouverte",
+        "actions": ["il saisit un mot-clé dans la recherche", "il saisit ensuite un mot-clé sans résultat"]
+      },
+      "expected": {
+        "observable": [
+          "seuls les documents correspondants restent affichés",
+          "un mot-clé sans résultat affiche un message explicite"
+        ],
+        "toConfirm": ["existence d’une recherche ou d’un filtre dans la rubrique"]
+      }
+    },
+    {
+      "id": "TC-AC-DOC-006",
+      "title": "Les documents suivent la langue de l’interface",
+      "severity": "minor",
+      "tags": ["@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : documents disponibles dans les deux langues.",
+      "data": {
+        "start": "le membre « titulaire » est connecté à son espace membre",
+        "actions": ["il passe l’interface en anglais", "il ouvre la rubrique « Documents et formulaires »"]
+      },
+      "expected": {
+        "observable": ["titres et fichiers sont proposés en anglais lorsqu’ils existent dans cette langue"],
+        "toConfirm": ["documents disponibles dans les deux langues"]
+      }
+    },
+    {
+      "id": "TC-AC-DOC-007",
+      "title": "Un lien de document copié ne s’ouvre pas sans session",
+      "severity": "critical",
+      "tags": ["@securite", "@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : forme des adresses de documents (lien signé, durée de validité).",
+      "data": {
+        "start": "la rubrique « Documents et formulaires » est ouverte",
+        "actions": [
+          "il relève l’adresse d’un document",
+          "il se déconnecte",
+          "il ouvre l’adresse relevée dans une nouvelle fenêtre privée"
+        ]
+      },
+      "expected": {
+        "observable": ["le document n’est pas servi", "la connexion est demandée"],
+        "toConfirm": ["forme des adresses de documents (lien signé, durée de validité)"]
+      }
+    }
+  ]
+}

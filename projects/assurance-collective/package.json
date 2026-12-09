@@ -1,0 +1,25 @@
+{
+  "name": "@qa/assurance-collective",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Projet de test de l'Espace Client assurance collective (connexion clients.ia.ca, espace membre) bâti sur le harnais @qa/core. Web uniquement.",
+  "license": "MIT",
+  "scripts": {
+    "pretest": "npm run build -w @qa/core --prefix ../..",
+    "test": "playwright test",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:private": "playwright test --grep @private-browsing",
+    "test:ui": "playwright test --ui",
+    "test:list": "playwright test --list",
+    "browsers:install": "node scripts/install-browsers.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "report": "allure generate ./allure-results --clean",
+    "report:open": "allure open ./allure-report",
+    "report:html": "playwright show-report reports/playwright-html",
+    "clean": "rm -rf allure-results allure-report test-results reports blob-report",
+    "check:traceability": "node scripts/check-traceability.mjs"
+  },
+  "dependencies": {
+    "@qa/core": "1.0.0"
+  }
+}

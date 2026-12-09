@@ -1,0 +1,166 @@
+{
+  "scenario": {
+    "id": "SC-AC-PROFIL",
+    "title": "Profil, dépôt direct et préférences du membre",
+    "epic": "Espace membre",
+    "feature": "Profil et préférences",
+    "story": "Tenir mon dossier à jour",
+    "layer": "web",
+    "owner": "equipe-qa",
+    "specification": "scenarios/web/profil.scenario.md",
+    "description": "Coordonnées, dépôt direct, bénéficiaires, préférences de communication et mot de passe. Consultation possible en production ; toute modification est réservée à la recette.",
+    "tags": ["@profil"]
+  },
+  "cases": [
+    {
+      "id": "TC-AC-PRO-001",
+      "title": "Les coordonnées du membre sont affichées",
+      "severity": "normal",
+      "tags": ["@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : rubrique et champs ; coordonnées modifiables dans le portail ou seulement par l’employeur.",
+      "data": {
+        "start": "le membre « titulaire » est connecté à son espace membre",
+        "actions": ["il ouvre son profil"]
+      },
+      "expected": {
+        "observable": ["nom, adresse, courriel et téléphone du membre sont affichés"],
+        "toConfirm": ["rubrique et champs", "coordonnées modifiables dans le portail ou seulement par l’employeur"]
+      }
+    },
+    {
+      "id": "TC-AC-PRO-002",
+      "title": "Modifier l’adresse postale",
+      "severity": "normal",
+      "tags": ["@ecriture", "@recette-uniquement"],
+      "enabled": false,
+      "skipReason": "Recette uniquement : modifie le dossier du membre.",
+      "data": {
+        "start": "un compte de test est connecté, profil ouvert",
+        "actions": [
+          "il saisit une nouvelle adresse et l’enregistre",
+          "il saisit ensuite un code postal mal formé (123 456)"
+        ]
+      },
+      "expected": {
+        "observable": [
+          "la nouvelle adresse est enregistrée et affichée",
+          "le code postal mal formé est refusé (format A1A 1A1)"
+        ],
+        "toConfirm": ["champs de l’adresse", "message de validation"]
+      }
+    },
+    {
+      "id": "TC-AC-PRO-003",
+      "title": "Un courriel mal formé est refusé",
+      "severity": "normal",
+      "tags": ["@negative", "@recette-uniquement"],
+      "enabled": false,
+      "skipReason": "Recette uniquement : ouvre la modification du dossier du membre.",
+      "data": {
+        "start": "un compte de test est connecté, profil ouvert",
+        "actions": ["il saisit « membre@exemple » comme courriel et l’enregistre"]
+      },
+      "expected": {
+        "observable": ["le courriel est refusé avec un message explicite", "l’ancien courriel est conservé"],
+        "toConfirm": ["message de validation"]
+      }
+    },
+    {
+      "id": "TC-AC-PRO-004",
+      "title": "Le numéro de compte du dépôt direct est masqué",
+      "severity": "critical",
+      "tags": ["@securite", "@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : existence de la rubrique ; règle de masquage (derniers chiffres visibles).",
+      "data": {
+        "start": "le membre « titulaire » est connecté à son espace membre",
+        "actions": ["il ouvre les informations de dépôt direct"]
+      },
+      "expected": {
+        "observable": [
+          "institution et transit sont affichés, le numéro de compte est partiellement masqué",
+          "le numéro complet n’apparaît pas non plus dans le code de la page"
+        ],
+        "toConfirm": ["existence de la rubrique", "règle de masquage (derniers chiffres visibles)"]
+      }
+    },
+    {
+      "id": "TC-AC-PRO-005",
+      "title": "Modifier le dépôt direct exige une confirmation supplémentaire",
+      "severity": "critical",
+      "tags": ["@ecriture", "@securite", "@recette-uniquement"],
+      "enabled": false,
+      "skipReason": "Recette uniquement : modifie les coordonnées bancaires du membre.",
+      "data": {
+        "start": "un compte de test est connecté",
+        "actions": ["il remplace ses coordonnées bancaires par celles d’un compte de test"]
+      },
+      "expected": {
+        "observable": [
+          "une confirmation supplémentaire est exigée (mot de passe ou code)",
+          "un avis de modification est envoyé au membre"
+        ],
+        "toConfirm": ["procédure de confirmation", "canal de l’avis"]
+      }
+    },
+    {
+      "id": "TC-AC-PRO-006",
+      "title": "Les bénéficiaires désignés sont affichés",
+      "severity": "normal",
+      "tags": ["@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : existence de la rubrique dans le portail.",
+      "data": {
+        "start": "le membre « titulaire » est connecté à son espace membre",
+        "actions": ["il ouvre la désignation de bénéficiaires"]
+      },
+      "expected": {
+        "observable": [
+          "chaque bénéficiaire est listé avec sa part, le total faisant 100 %",
+          "le caractère révocable ou irrévocable est indiqué"
+        ],
+        "toConfirm": ["existence de la rubrique dans le portail"]
+      }
+    },
+    {
+      "id": "TC-AC-PRO-007",
+      "title": "Les préférences de communication sont enregistrées",
+      "severity": "minor",
+      "tags": ["@ecriture", "@recette-uniquement"],
+      "enabled": false,
+      "skipReason": "Recette uniquement : modifie les préférences du membre.",
+      "data": {
+        "start": "un compte de test est connecté",
+        "actions": ["il choisit de recevoir ses avis par courriel", "il se déconnecte et se reconnecte"]
+      },
+      "expected": {
+        "observable": ["le choix est conservé à la connexion suivante"],
+        "toConfirm": ["existence de préférences de communication"]
+      }
+    },
+    {
+      "id": "TC-AC-PRO-008",
+      "title": "Changer de mot de passe",
+      "severity": "normal",
+      "tags": ["@ecriture", "@securite", "@recette-uniquement"],
+      "enabled": false,
+      "skipReason": "Recette uniquement : modifie le mot de passe du compte.",
+      "data": {
+        "start": "un compte de test est connecté",
+        "actions": [
+          "il ouvre le changement de mot de passe",
+          "il saisit l’ancien mot de passe et un nouveau mot de passe conforme"
+        ]
+      },
+      "expected": {
+        "observable": [
+          "l’ancien mot de passe est exigé",
+          "un mot de passe non conforme est refusé, règles affichées",
+          "le nouveau mot de passe fonctionne à la connexion suivante"
+        ],
+        "toConfirm": ["emplacement du changement (portail ou clients.ia.ca)", "règles de complexité"]
+      }
+    }
+  ]
+}

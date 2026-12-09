@@ -1,0 +1,52 @@
+{
+  "scenario": {
+    "id": "SC-AC-PRIVATE",
+    "title": "Les tests Web s'exécutent en navigation privée",
+    "epic": "Socle d'exécution",
+    "feature": "Navigation privée",
+    "story": "Aucune trace ne passe d'une fenêtre à l'autre",
+    "layer": "web",
+    "owner": "equipe-qa",
+    "specification": "scenarios/web/private-browsing.scenario.md",
+    "description": "Contrôle du socle, exécuté sur chaque navigateur de la campagne (Edge, Chromium, Firefox, Safari/WebKit). La page est servie par Playwright sur une origine fictive en .test : aucun chargement du portail, aucune requête vers Internet. Il garantit qu’aucune session du membre ne survit d’un test à l’autre.",
+    "tags": ["@private-browsing"]
+  },
+  "cases": [
+    {
+      "id": "TC-AC-PRIV-001",
+      "title": "Le stockage local disparaît à la fermeture de la fenêtre privée",
+      "severity": "critical",
+      "tags": ["@smoke"],
+      "data": { "trace": "localStorage", "window": "after-close", "marker": "trace-${uniq:8}" },
+      "expected": { "traceInOtherWindow": null }
+    },
+    {
+      "id": "TC-AC-PRIV-002",
+      "title": "Un cookie persistant disparaît à la fermeture de la fenêtre privée",
+      "severity": "critical",
+      "data": { "trace": "cookie", "window": "after-close", "marker": "trace-${uniq:8}" },
+      "expected": { "traceInOtherWindow": null }
+    },
+    {
+      "id": "TC-AC-PRIV-003",
+      "title": "Une base IndexedDB disparaît à la fermeture de la fenêtre privée",
+      "severity": "normal",
+      "data": { "trace": "indexedDB", "window": "after-close", "marker": "trace-${uniq:8}" },
+      "expected": { "traceInOtherWindow": null }
+    },
+    {
+      "id": "TC-AC-PRIV-004",
+      "title": "Deux fenêtres privées simultanées ne partagent pas le stockage local",
+      "severity": "normal",
+      "data": { "trace": "localStorage", "window": "concurrent", "marker": "trace-${uniq:8}" },
+      "expected": { "traceInOtherWindow": null }
+    },
+    {
+      "id": "TC-AC-PRIV-005",
+      "title": "Deux fenêtres privées simultanées ne partagent pas les cookies",
+      "severity": "normal",
+      "data": { "trace": "cookie", "window": "concurrent", "marker": "trace-${uniq:8}" },
+      "expected": { "traceInOtherWindow": null }
+    }
+  ]
+}

@@ -1,0 +1,224 @@
+{
+  "scenario": {
+    "id": "SC-AC-RECLAMATIONS",
+    "title": "Réclamations et relevés de prestations",
+    "epic": "Espace membre",
+    "feature": "Réclamations",
+    "story": "Suivre mes réclamations et mes remboursements",
+    "layer": "web",
+    "owner": "equipe-qa",
+    "specification": "scenarios/web/reclamations.scenario.md",
+    "description": "Historique et détail des réclamations, filtres, relevés de prestations, puis soumission d’une réclamation et ses validations. Toute soumission est réservée à la recette : en production, ce serait une fausse déclaration.",
+    "tags": ["@reclamations"]
+  },
+  "cases": [
+    {
+      "id": "TC-AC-RCL-001",
+      "title": "L’historique liste les réclamations, la plus récente d’abord",
+      "severity": "critical",
+      "tags": ["@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : existence et nom de la rubrique ; colonnes exactes ; profondeur de l’historique.",
+      "data": {
+        "start": "le membre « titulaire » est connecté à son espace membre",
+        "actions": ["il ouvre l’historique de ses réclamations"]
+      },
+      "expected": {
+        "observable": [
+          "les réclamations sont listées de la plus récente à la plus ancienne",
+          "chaque ligne indique date des soins, personne assurée, type de soin, montant réclamé, montant remboursé et statut"
+        ],
+        "toConfirm": ["existence et nom de la rubrique", "colonnes exactes", "profondeur de l’historique"]
+      }
+    },
+    {
+      "id": "TC-AC-RCL-002",
+      "title": "Le détail d’une réclamation explique le remboursement",
+      "severity": "normal",
+      "tags": ["@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : champs du détail.",
+      "data": {
+        "start": "l’historique des réclamations est ouvert",
+        "actions": ["il ouvre une réclamation traitée"]
+      },
+      "expected": {
+        "observable": [
+          "montants réclamé, admissible et remboursé sont affichés",
+          "un remboursement partiel est motivé"
+        ],
+        "toConfirm": ["champs du détail"]
+      }
+    },
+    {
+      "id": "TC-AC-RCL-003",
+      "title": "L’historique se filtre par période",
+      "severity": "minor",
+      "tags": ["@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : existence du filtre ; forme du choix de période.",
+      "data": {
+        "start": "l’historique des réclamations est ouvert",
+        "actions": ["il choisit une période"]
+      },
+      "expected": {
+        "observable": ["seules les réclamations dont la date de soins tombe dans la période restent affichées"],
+        "toConfirm": ["existence du filtre", "forme du choix de période"]
+      }
+    },
+    {
+      "id": "TC-AC-RCL-004",
+      "title": "L’historique se filtre par personne assurée",
+      "severity": "minor",
+      "tags": ["@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : existence du filtre.",
+      "data": {
+        "start": "l’historique des réclamations est ouvert",
+        "actions": ["il choisit une personne à charge"]
+      },
+      "expected": {
+        "observable": ["seules les réclamations de cette personne restent affichées"],
+        "toConfirm": ["existence du filtre"]
+      }
+    },
+    {
+      "id": "TC-AC-RCL-005",
+      "title": "Un relevé de prestations se télécharge",
+      "severity": "normal",
+      "tags": ["@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : emplacement des relevés (rubrique réclamations ou documents).",
+      "data": {
+        "start": "l’historique des réclamations est ouvert",
+        "actions": ["il télécharge le relevé d’une réclamation ou d’une période"]
+      },
+      "expected": {
+        "observable": [
+          "le relevé est un PDF valide, non vide, qui correspond à la réclamation ou à la période choisie"
+        ],
+        "toConfirm": ["emplacement des relevés (rubrique réclamations ou documents)"]
+      }
+    },
+    {
+      "id": "TC-AC-RCL-006",
+      "title": "Un historique vide affiche un message explicite",
+      "severity": "minor",
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : texte du message ; compte de test approprié.",
+      "data": {
+        "start": "un compte de test sans aucune réclamation est connecté",
+        "actions": ["il ouvre l’historique de ses réclamations"]
+      },
+      "expected": {
+        "observable": ["un message explicite remplace la liste vide"],
+        "toConfirm": ["texte du message", "compte de test approprié"]
+      }
+    },
+    {
+      "id": "TC-AC-RCL-007",
+      "title": "Soumettre une réclamation de soins",
+      "severity": "blocker",
+      "tags": ["@ecriture", "@recette-uniquement"],
+      "enabled": false,
+      "skipReason": "Recette uniquement : soumettre une réclamation en production serait une fausse déclaration.",
+      "data": {
+        "start": "un compte de test, dépôt direct configuré, est connecté",
+        "actions": [
+          "il ouvre la soumission d’une réclamation",
+          "il choisit la personne assurée et le type de soin",
+          "il saisit la date des soins, le montant et le fournisseur",
+          "il joint un reçu de test (PDF)",
+          "il confirme la soumission"
+        ]
+      },
+      "expected": {
+        "observable": [
+          "un numéro de confirmation s’affiche",
+          "la réclamation apparaît dans l’historique avec le statut « reçue » ou équivalent"
+        ],
+        "toConfirm": ["parcours de soumission (étapes, champs)", "statut initial affiché"]
+      }
+    },
+    {
+      "id": "TC-AC-RCL-008",
+      "title": "Les champs obligatoires de la réclamation sont exigés",
+      "severity": "normal",
+      "tags": ["@negative", "@recette-uniquement"],
+      "enabled": false,
+      "skipReason": "Recette uniquement : le formulaire de soumission ne s’ouvre jamais contre la production.",
+      "data": {
+        "start": "le formulaire de réclamation est ouvert en recette",
+        "actions": ["il tente de confirmer sans rien remplir"]
+      },
+      "expected": {
+        "observable": ["chaque champ obligatoire est signalé", "rien n’est soumis"],
+        "toConfirm": ["champs obligatoires et messages"]
+      }
+    },
+    {
+      "id": "TC-AC-RCL-009",
+      "title": "Un montant nul ou négatif est refusé",
+      "severity": "normal",
+      "tags": ["@negative", "@recette-uniquement"],
+      "enabled": false,
+      "skipReason": "Recette uniquement : le formulaire de soumission ne s’ouvre jamais contre la production.",
+      "data": {
+        "start": "le formulaire de réclamation est ouvert en recette",
+        "actions": ["il saisit un montant de 0 $, puis de −10 $"]
+      },
+      "expected": {
+        "observable": ["chaque montant est refusé avec un message explicite"],
+        "toConfirm": ["message de validation"]
+      }
+    },
+    {
+      "id": "TC-AC-RCL-010",
+      "title": "Une date de soins future est refusée",
+      "severity": "normal",
+      "tags": ["@negative", "@recette-uniquement"],
+      "enabled": false,
+      "skipReason": "Recette uniquement : le formulaire de soumission ne s’ouvre jamais contre la production.",
+      "data": {
+        "start": "le formulaire de réclamation est ouvert en recette",
+        "actions": ["il saisit une date de soins postérieure à aujourd’hui"]
+      },
+      "expected": {
+        "observable": ["la date est refusée avec un message explicite"],
+        "toConfirm": ["message de validation", "délai maximal de réclamation après les soins"]
+      }
+    },
+    {
+      "id": "TC-AC-RCL-011",
+      "title": "Une pièce jointe d’un format ou d’une taille non admis est refusée",
+      "severity": "normal",
+      "tags": ["@negative", "@recette-uniquement"],
+      "enabled": false,
+      "skipReason": "Recette uniquement : le formulaire de soumission ne s’ouvre jamais contre la production.",
+      "data": {
+        "start": "le formulaire de réclamation est ouvert en recette",
+        "actions": ["il joint un fichier exécutable, puis un fichier trop volumineux"]
+      },
+      "expected": {
+        "observable": ["chaque fichier est refusé", "le message indique les formats et la taille admis"],
+        "toConfirm": ["formats et taille maximale"]
+      }
+    },
+    {
+      "id": "TC-AC-RCL-012",
+      "title": "Une réclamation en double est signalée",
+      "severity": "minor",
+      "tags": ["@ecriture", "@recette-uniquement"],
+      "enabled": false,
+      "skipReason": "Recette uniquement : soumet une réclamation.",
+      "data": {
+        "start": "une réclamation vient d’être soumise en recette (TC-AC-RCL-007)",
+        "actions": ["il soumet une seconde réclamation identique (même date, montant et fournisseur)"]
+      },
+      "expected": {
+        "observable": ["la seconde est signalée comme doublon possible, ou refusée"],
+        "toConfirm": ["règle de détection des doublons"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "scenario": {
+    "id": "SC-AC-CONNEXION",
+    "title": "Connexion du membre à l'Espace Client",
+    "epic": "Accès à l’Espace Client",
+    "feature": "Connexion",
+    "story": "Se connecter pour accéder à son espace membre",
+    "layer": "web",
+    "owner": "equipe-qa",
+    "specification": "scenarios/web/connexion.scenario.md",
+    "description": "Entrée réelle du membre : l'espace membre (iac.secureweb.inalco.com), qui renvoie sans session vers la page « Espace Client » de clients.ia.ca, puis revient après connexion (fédération SAML). Valeurs attendues relevées sur une capture d'écran de la page et sur l'adresse de redirection, à confirmer au premier passage.",
+    "tags": ["@connexion"]
+  },
+  "cases": [
+    {
+      "id": "TC-AC-CNX-001",
+      "title": "Le formulaire de connexion s'affiche à l'accès à l'espace membre",
+      "severity": "critical",
+      "tags": ["@smoke"],
+      "data": {},
+      "expected": {
+        "outcome": "form-displayed",
+        "elements": [
+          { "kind": "champ", "name": "Nom d'utilisateur" },
+          { "kind": "champ", "name": "Mot de passe" },
+          { "kind": "bouton", "name": "Me connecter" }
+        ]
+      }
+    },
+    {
+      "id": "TC-AC-CNX-002",
+      "title": "Les liens d'aide sont proposés avec le formulaire",
+      "severity": "normal",
+      "data": {},
+      "expected": {
+        "outcome": "form-displayed",
+        "elements": [
+          { "kind": "lien", "name": "Mot de passe oublié?" },
+          { "kind": "lien", "name": "Retour à la page de connexion" },
+          { "kind": "lien", "name": "Besoin d'aide?" }
+        ]
+      }
+    },
+    {
+      "id": "TC-AC-CNX-003",
+      "title": "Le mot de passe saisi reste masqué",
+      "severity": "critical",
+      "tags": ["@securite"],
+      "data": { "sample": "essai-${uniq:8}" },
+      "expected": { "outcome": "password-masked", "inputType": "password" }
+    },
+    {
+      "id": "TC-AC-CNX-004",
+      "title": "Une page de l'espace membre exige la connexion et conserve la destination",
+      "severity": "critical",
+      "tags": ["@smoke", "@securite"],
+      "data": {},
+      "expected": { "outcome": "redirected-to-login", "returnParameter": "fromURI" }
+    },
+    {
+      "id": "TC-AC-CNX-005",
+      "title": "Le titulaire se connecte et arrive dans son espace membre",
+      "severity": "blocker",
+      "tags": ["@smoke", "@compte-reel"],
+      "data": { "account": "titulaire" },
+      "expected": { "outcome": "member-space", "urlContains": "/memberspace/" }
+    }
+  ]
+}

@@ -1,0 +1,183 @@
+{
+  "scenario": {
+    "id": "SC-AC-SESSION",
+    "title": "Vie de la session du membre",
+    "epic": "Accès à l’Espace Client",
+    "feature": "Session",
+    "story": "Une session protégée de l’ouverture à la fermeture",
+    "layer": "web",
+    "owner": "equipe-qa",
+    "specification": "scenarios/web/session.scenario.md",
+    "description": "Déconnexion, expiration, retour à la page demandée et protection des cookies. La session traverse deux domaines (fournisseur d’identité et espace membre) : chaque cas vérifie que la fermeture vaut pour les deux.",
+    "tags": ["@session"]
+  },
+  "cases": [
+    {
+      "id": "TC-AC-SES-001",
+      "title": "La déconnexion ferme la session et l’annonce",
+      "severity": "critical",
+      "tags": ["@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : libellé et emplacement du bouton de déconnexion ; page d’arrivée après déconnexion.",
+      "data": {
+        "start": "le membre « titulaire » est connecté à son espace membre",
+        "actions": ["il clique sur le bouton de déconnexion"]
+      },
+      "expected": {
+        "observable": [
+          "une page de fin de session ou la page de connexion s’affiche",
+          "un message confirme la déconnexion"
+        ],
+        "toConfirm": ["libellé et emplacement du bouton de déconnexion", "page d’arrivée après déconnexion"]
+      }
+    },
+    {
+      "id": "TC-AC-SES-002",
+      "title": "Après déconnexion, « Précédent » ne réaffiche aucune donnée",
+      "severity": "critical",
+      "tags": ["@securite", "@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : en-têtes Cache-Control des pages de l’espace membre.",
+      "data": {
+        "start": "le membre « titulaire » est connecté à son espace membre",
+        "actions": ["il se déconnecte", "il utilise le bouton « Précédent » du navigateur"]
+      },
+      "expected": {
+        "observable": [
+          "aucune page de l’espace membre n’est réaffichée depuis le cache",
+          "la connexion est redemandée"
+        ],
+        "toConfirm": ["en-têtes Cache-Control des pages de l’espace membre"]
+      }
+    },
+    {
+      "id": "TC-AC-SES-003",
+      "title": "Après déconnexion, aucune reconnexion silencieuse",
+      "severity": "critical",
+      "tags": ["@securite", "@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser : aucune valeur à relever, Page Object et script à écrire.",
+      "data": {
+        "start": "le membre « titulaire » est connecté à son espace membre",
+        "actions": ["il se déconnecte", "il rouvre directement l’adresse d’une page de l’espace membre"]
+      },
+      "expected": {
+        "observable": [
+          "la page de connexion s’affiche, comme sans session (TC-AC-CNX-004)",
+          "la fédération ne reconnecte pas le membre sans mot de passe : les deux sessions sont fermées"
+        ],
+        "toConfirm": []
+      }
+    },
+    {
+      "id": "TC-AC-SES-004",
+      "title": "Un lien profond ramène à la page demandée après connexion",
+      "severity": "normal",
+      "tags": ["@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : titre de la page d’arrivée.",
+      "data": {
+        "start": "aucune session n’est ouverte ; le numéro de contrat du membre est fourni par AC_CONTRACT_ID",
+        "actions": [
+          "il ouvre le lien « Documents et formulaires » de son contrat",
+          "il se connecte sur la page de connexion qui s’affiche"
+        ]
+      },
+      "expected": {
+        "observable": ["il arrive directement sur « Documents et formulaires » de ce contrat, et non sur l’accueil"],
+        "toConfirm": ["titre de la page d’arrivée"]
+      }
+    },
+    {
+      "id": "TC-AC-SES-005",
+      "title": "La session expire après une période d’inactivité",
+      "severity": "normal",
+      "tags": ["@recette-uniquement"],
+      "enabled": false,
+      "skipReason": "Recette uniquement, avec un délai d’expiration court : attendre le délai réel de production allongerait la campagne de plusieurs minutes.",
+      "data": {
+        "start": "le membre « titulaire » est connecté à son espace membre",
+        "actions": ["il reste inactif au-delà du délai d’expiration", "il clique sur un lien de l’espace membre"]
+      },
+      "expected": {
+        "observable": [
+          "un avertissement précède l’expiration, s’il est prévu",
+          "la connexion est redemandée",
+          "aucune donnée n’est affichée après l’expiration"
+        ],
+        "toConfirm": ["délai d’inactivité", "existence d’un avertissement et d’un moyen de prolonger la session"]
+      }
+    },
+    {
+      "id": "TC-AC-SES-006",
+      "title": "Fermer la fenêtre privée fait perdre la session",
+      "severity": "normal",
+      "tags": ["@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser : aucune valeur à relever, Page Object et script à écrire.",
+      "data": {
+        "start": "le membre « titulaire » est connecté à son espace membre",
+        "actions": ["il ferme la fenêtre privée", "il ouvre une nouvelle fenêtre privée sur l’espace membre"]
+      },
+      "expected": {
+        "observable": ["la connexion est redemandée"],
+        "toConfirm": []
+      }
+    },
+    {
+      "id": "TC-AC-SES-007",
+      "title": "Les cookies de session sont protégés",
+      "severity": "normal",
+      "tags": ["@securite", "@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : noms des cookies de session sur clients.ia.ca et sur l’espace membre.",
+      "data": {
+        "start": "le membre « titulaire » est connecté à son espace membre",
+        "actions": ["on lit les attributs des cookies de session des deux domaines"]
+      },
+      "expected": {
+        "observable": [
+          "chaque cookie de session porte les attributs Secure et HttpOnly",
+          "l’attribut SameSite est défini",
+          "aucun cookie de session ne survit à la fermeture du navigateur"
+        ],
+        "toConfirm": ["noms des cookies de session sur clients.ia.ca et sur l’espace membre"]
+      }
+    },
+    {
+      "id": "TC-AC-SES-008",
+      "title": "Une destination de retour hors du portail est refusée",
+      "severity": "critical",
+      "tags": ["@securite", "@recette-uniquement"],
+      "enabled": false,
+      "skipReason": "Recette uniquement, avec l’autorisation écrite d’iA : test de sécurité, pas un parcours de membre.",
+      "data": {
+        "start": "aucune session n’est ouverte",
+        "actions": [
+          "il ouvre la page de connexion avec un paramètre fromURI pointant vers un domaine externe",
+          "il se connecte"
+        ]
+      },
+      "expected": {
+        "observable": ["la connexion ne mène jamais vers le domaine externe (pas de redirection ouverte)"],
+        "toConfirm": ["domaines de retour autorisés"]
+      }
+    },
+    {
+      "id": "TC-AC-SES-009",
+      "title": "Se déconnecter dans un onglet ferme la session dans les autres",
+      "severity": "normal",
+      "tags": ["@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser : aucune valeur à relever, Page Object et script à écrire.",
+      "data": {
+        "start": "le membre est connecté, l’espace membre ouvert dans deux onglets de la même fenêtre",
+        "actions": ["il se déconnecte dans le premier onglet", "il navigue dans le second"]
+      },
+      "expected": {
+        "observable": ["le second onglet redemande la connexion"],
+        "toConfirm": []
+      }
+    }
+  ]
+}

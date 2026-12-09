@@ -1,0 +1,141 @@
+{
+  "scenario": {
+    "id": "SC-AC-CONTRATS",
+    "title": "Consultation des contrats du membre",
+    "epic": "Espace membre",
+    "feature": "Mes contrats",
+    "story": "Retrouver mes contrats d’assurance collective",
+    "layer": "web",
+    "owner": "equipe-qa",
+    "specification": "scenarios/web/contrats.scenario.md",
+    "description": "Liste des contrats auxquels le membre adhère par son employeur ou son association, détail du certificat et cloisonnement entre membres. Numéro de contrat : AC_CONTRACT_ID.",
+    "tags": ["@contrats"]
+  },
+  "cases": [
+    {
+      "id": "TC-AC-CTR-001",
+      "title": "La liste « Mes contrats » présente les contrats du membre",
+      "severity": "critical",
+      "tags": ["@smoke", "@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : libellé exact du menu ; colonnes affichées ; numéro affiché en entier ou masqué.",
+      "data": {
+        "start": "le membre « titulaire » est connecté à son espace membre",
+        "actions": ["il ouvre « Mes contrats »"]
+      },
+      "expected": {
+        "observable": [
+          "chaque contrat du membre est listé",
+          "chaque ligne indique au moins le preneur (employeur, association) et le numéro de contrat"
+        ],
+        "toConfirm": ["libellé exact du menu", "colonnes affichées", "numéro affiché en entier ou masqué"]
+      }
+    },
+    {
+      "id": "TC-AC-CTR-002",
+      "title": "Ouvrir un contrat donne accès à ses rubriques",
+      "severity": "critical",
+      "tags": ["@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : liste exacte des rubriques.",
+      "data": {
+        "start": "le membre « titulaire » est connecté à son espace membre",
+        "actions": ["il ouvre le contrat désigné par AC_CONTRACT_ID"]
+      },
+      "expected": {
+        "observable": [
+          "les rubriques du contrat sont proposées (dont « Documents et formulaires »)",
+          "l’adresse contient le numéro du contrat"
+        ],
+        "toConfirm": ["liste exacte des rubriques"]
+      }
+    },
+    {
+      "id": "TC-AC-CTR-003",
+      "title": "Le certificat du membre est détaillé",
+      "severity": "normal",
+      "tags": ["@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : champs réellement présentés.",
+      "data": {
+        "start": "le membre « titulaire » est connecté à son espace membre",
+        "actions": ["il ouvre le détail de son adhésion au contrat"]
+      },
+      "expected": {
+        "observable": ["numéro de certificat, date d’adhésion et statut (actif, suspendu, terminé) sont affichés"],
+        "toConfirm": ["champs réellement présentés"]
+      }
+    },
+    {
+      "id": "TC-AC-CTR-004",
+      "title": "Un membre à plusieurs contrats passe de l’un à l’autre",
+      "severity": "normal",
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : existence d’un compte de test à plusieurs contrats ; mécanisme de changement (liste, sélecteur).",
+      "data": {
+        "start": "un compte de test adhérant à deux contrats est connecté",
+        "actions": ["il ouvre le premier contrat", "il passe au second"]
+      },
+      "expected": {
+        "observable": ["les informations suivent le contrat choisi, sans mélange entre les deux"],
+        "toConfirm": [
+          "existence d’un compte de test à plusieurs contrats",
+          "mécanisme de changement (liste, sélecteur)"
+        ]
+      }
+    },
+    {
+      "id": "TC-AC-CTR-005",
+      "title": "Un contrat terminé est signalé comme tel",
+      "severity": "minor",
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : comportement prévu par iA pour un contrat terminé.",
+      "data": {
+        "start": "un compte de test dont un contrat est terminé est connecté",
+        "actions": ["il ouvre « Mes contrats »"]
+      },
+      "expected": {
+        "observable": ["le contrat terminé est signalé (ou absent), sans action de réclamation possible"],
+        "toConfirm": ["comportement prévu par iA pour un contrat terminé"]
+      }
+    },
+    {
+      "id": "TC-AC-CTR-006",
+      "title": "Le contrat d’un autre membre est inaccessible par l’adresse",
+      "severity": "blocker",
+      "tags": ["@securite", "@recette-uniquement"],
+      "enabled": false,
+      "skipReason": "Recette uniquement, avec deux comptes de test et l’autorisation écrite d’iA : contrôle d’autorisation (IDOR).",
+      "data": {
+        "start": "deux comptes de test, A et B, ont chacun leur contrat ; A est connecté",
+        "actions": ["A remplace, dans l’adresse, le numéro de son contrat par celui de B"]
+      },
+      "expected": {
+        "observable": [
+          "l’accès est refusé (message, erreur 403 ou 404)",
+          "aucune donnée du contrat de B n’apparaît, même partiellement"
+        ],
+        "toConfirm": ["réponse attendue (page d’erreur, redirection)"]
+      }
+    },
+    {
+      "id": "TC-AC-CTR-007",
+      "title": "Un numéro de contrat mal formé affiche une erreur compréhensible",
+      "severity": "normal",
+      "tags": ["@negative", "@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : page d’erreur attendue.",
+      "data": {
+        "start": "le membre « titulaire » est connecté à son espace membre",
+        "actions": ["il ouvre l’adresse d’un contrat dont le numéro est composé de lettres"]
+      },
+      "expected": {
+        "observable": [
+          "une page d’erreur compréhensible s’affiche",
+          "aucun détail technique (pile d’appels, nom de serveur, version) n’est exposé"
+        ],
+        "toConfirm": ["page d’erreur attendue"]
+      }
+    }
+  ]
+}

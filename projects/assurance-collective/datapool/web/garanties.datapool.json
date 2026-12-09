@@ -1,0 +1,139 @@
+{
+  "scenario": {
+    "id": "SC-AC-GARANTIES",
+    "title": "Garanties, personnes à charge et carte d’assurance",
+    "epic": "Espace membre",
+    "feature": "Garanties et carte d’assurance",
+    "story": "Savoir ce qui est couvert, et pour qui",
+    "layer": "web",
+    "owner": "equipe-qa",
+    "specification": "scenarios/web/garanties.scenario.md",
+    "description": "Résumé et détail des garanties du contrat, personnes à charge couvertes, carte d’assurance et soldes. Les rubriques exactes sont à confirmer à l’exploration : un scénario sans rubrique correspondante dans le portail sera retiré, pas forcé.",
+    "tags": ["@garanties"]
+  },
+  "cases": [
+    {
+      "id": "TC-AC-GAR-001",
+      "title": "Le résumé présente les garanties du contrat",
+      "severity": "critical",
+      "tags": ["@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : existence et nom de la rubrique ; garanties réellement présentées.",
+      "data": {
+        "start": "le membre « titulaire » est connecté à son espace membre",
+        "actions": ["il ouvre la rubrique des garanties de son contrat"]
+      },
+      "expected": {
+        "observable": [
+          "les garanties du contrat sont listées (soins de santé, soins dentaires, assurance vie, invalidité…)",
+          "chaque garantie indique le niveau de protection (individuelle, couple, familiale)"
+        ],
+        "toConfirm": ["existence et nom de la rubrique", "garanties réellement présentées"]
+      }
+    },
+    {
+      "id": "TC-AC-GAR-002",
+      "title": "Le détail d’une garantie donne taux, franchise et maximums",
+      "severity": "normal",
+      "tags": ["@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : champs du détail.",
+      "data": {
+        "start": "la rubrique des garanties est ouverte",
+        "actions": ["il ouvre le détail d’une garantie (soins de santé)"]
+      },
+      "expected": {
+        "observable": [
+          "taux de remboursement, franchise et maximums sont affichés",
+          "les montants suivent le format canadien français (1 234,56 $)"
+        ],
+        "toConfirm": ["champs du détail"]
+      }
+    },
+    {
+      "id": "TC-AC-GAR-003",
+      "title": "Les personnes à charge couvertes sont listées",
+      "severity": "normal",
+      "tags": ["@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : existence et nom de la rubrique ; informations affichées par personne.",
+      "data": {
+        "start": "le membre « titulaire » est connecté à son espace membre",
+        "actions": ["il ouvre la liste de ses personnes à charge"]
+      },
+      "expected": {
+        "observable": [
+          "conjoint et enfants couverts sont listés avec leur statut",
+          "aucune personne étrangère au dossier n’apparaît"
+        ],
+        "toConfirm": ["existence et nom de la rubrique", "informations affichées par personne"]
+      }
+    },
+    {
+      "id": "TC-AC-GAR-004",
+      "title": "La carte d’assurance s’affiche",
+      "severity": "normal",
+      "tags": ["@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : existence d’une carte dans le portail ; contenu de la carte.",
+      "data": {
+        "start": "le membre « titulaire » est connecté à son espace membre",
+        "actions": ["il ouvre sa carte d’assurance"]
+      },
+      "expected": {
+        "observable": [
+          "numéros de contrat et de certificat, nom du membre",
+          "coordonnées d’assistance (voyage, pharmacie) si elles sont incluses"
+        ],
+        "toConfirm": ["existence d’une carte dans le portail", "contenu de la carte"]
+      }
+    },
+    {
+      "id": "TC-AC-GAR-005",
+      "title": "La carte d’assurance se télécharge",
+      "severity": "minor",
+      "tags": ["@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : format proposé (PDF, image, portefeuille mobile).",
+      "data": {
+        "start": "la carte d’assurance est affichée",
+        "actions": ["il clique sur le bouton de téléchargement ou d’impression"]
+      },
+      "expected": {
+        "observable": ["un PDF ou une image de la carte est obtenu, lisible et non vide"],
+        "toConfirm": ["format proposé (PDF, image, portefeuille mobile)"]
+      }
+    },
+    {
+      "id": "TC-AC-GAR-006",
+      "title": "Les soldes et maximums utilisés sont à jour",
+      "severity": "minor",
+      "tags": ["@compte-reel"],
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : existence de cette information dans le portail.",
+      "data": {
+        "start": "la rubrique des garanties est ouverte",
+        "actions": ["il consulte une garantie plafonnée"]
+      },
+      "expected": {
+        "observable": ["le montant utilisé et le solde de l’année sont affichés", "solde = maximum − montant utilisé"],
+        "toConfirm": ["existence de cette information dans le portail"]
+      }
+    },
+    {
+      "id": "TC-AC-GAR-007",
+      "title": "Une garantie non souscrite n’est pas présentée comme couverte",
+      "severity": "minor",
+      "enabled": false,
+      "skipReason": "À automatiser — à relever sur le portail : compte de test approprié.",
+      "data": {
+        "start": "un compte de test dont le contrat exclut une garantie est connecté",
+        "actions": ["il ouvre la rubrique des garanties"]
+      },
+      "expected": {
+        "observable": ["la garantie exclue est absente ou explicitement marquée « non couvert »"],
+        "toConfirm": ["compte de test approprié"]
+      }
+    }
+  ]
+}
