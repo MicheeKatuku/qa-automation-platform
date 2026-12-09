@@ -26,6 +26,7 @@
     "test:api:buggy": "npm run test:api:buggy -w @qa/practiceqa --",
     "test:sentinel": "npm run test:sentinel -w @qa/practiceqa",
     "check:traceability": "npm run check:traceability -w @qa/practiceqa",
+    "browsers:install": "npm run build && npm run browsers:install -w @qa/practiceqa --",
     "test:demo-failure": "npm run test:demo-failure -w @qa/practiceqa --",
     "report": "npm run report -w @qa/practiceqa",
     "report:open": "npm run report:open -w @qa/practiceqa",

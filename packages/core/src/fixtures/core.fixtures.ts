@@ -1,5 +1,5 @@
 /* eslint-disable no-empty-pattern -- Playwright exige la déstructuration pour les fixtures sans dépendance */
-import { test as base } from '@playwright/test';
+import { test as base, type BrowserContext, type Page } from '@playwright/test';
 import { ApiClientFactory } from '../api/api-client';
 import { getCoreEnv } from '../config/env';
 import { CASE_ANNOTATION, findCase, type RegisteredCase } from '../data/case-registry';
@@ -18,6 +18,13 @@ export interface CoreFixtures {
   testCase: RegisteredCase | undefined;
   /** Fixture automatique : publie les métadonnées du cas dans Allure. */
   caseMetadata: void;
+  /**
+   * Ouvre une fenêtre supplémentaire : un nouveau contexte du même navigateur (donc une nouvelle
+   * fenêtre privée), avec la taille d'écran, la langue, le fuseau et l'agent utilisateur du test.
+   * Les captures des étapes suivent la dernière fenêtre ouverte. Fermée automatiquement en fin de test.
+   * Usages : deux utilisateurs simultanés, vérification d'isolement, navigation privée.
+   */
+  openWindow: () => Promise<Page>;
 }
 
 /**
@@ -50,6 +57,18 @@ export const test = base.extend<CoreFixtures>({
   testCase: async ({}, use, testInfo) => {
     const id = testInfo.annotations.find((annotation) => annotation.type === CASE_ANNOTATION)?.description;
     await use(id ? findCase(id) : undefined);
+  },
+
+  openWindow: async ({ browser, evidence, viewport, locale, timezoneId, userAgent, baseURL }, use) => {
+    const opened: BrowserContext[] = [];
+    await use(async () => {
+      const context = await browser.newContext({ viewport, locale, timezoneId, userAgent, baseURL });
+      opened.push(context);
+      const page = await context.newPage();
+      evidence.bindPage(page);
+      return page;
+    });
+    await Promise.all(opened.map((context) => context.close()));
   },
 
   caseMetadata: [

@@ -161,8 +161,32 @@ campagne : tous les cas sont toujours exécutés et rapportés.
 | ------------------ | --------------------------- | ---------------------------------- | -------------------------------- |
 | `web-<navigateur>` | `tests/web`                 | un projet par entrée de `BROWSERS` | `npm run test:web`               |
 | `api`              | `tests/api`                 | aucun                              | `npm run test:api`               |
-| `hybrid`           | `tests/hybrid`              | Chromium                           | `npm run test:hybrid`            |
-| `agents`           | `tests/agents/seed.spec.ts` | Chromium                           | seulement si `PW_AGENTS=1` (MCP) |
+| `hybrid`           | `tests/hybrid`              | Edge (sinon Chromium)              | `npm run test:hybrid`            |
+| `agents`           | `tests/agents/seed.spec.ts` | Edge (sinon Chromium)              | seulement si `PW_AGENTS=1` (MCP) |
+
+### Navigateurs : Edge d'abord, tous en navigation privée
+
+Le catalogue vit dans le harnais (`packages/core/src/web/browsers.ts`), pas dans le projet : un autre
+projet de test hérite des mêmes noms, du même ordre et du même mode privé.
+
+| Nom `BROWSERS` | Navigateur réel                   | Moteur   | Drapeau de navigation privée        | Installation               |
+| -------------- | --------------------------------- | -------- | ----------------------------------- | -------------------------- |
+| `edge`         | Microsoft Edge (canal `msedge`)   | Chromium | `--inprivate`                       | dépôt Microsoft (`msedge`) |
+| `chromium`     | Chromium fourni par Playwright    | Chromium | `--incognito`                       | `chromium`                 |
+| `firefox`      | Firefox fourni par Playwright     | Gecko    | `browser.privatebrowsing.autostart` | `firefox`                  |
+| `safari`       | WebKit, profil « Desktop Safari » | WebKit   | aucun : contextes éphémères natifs  | `webkit`                   |
+
+`parseBrowsers()` accepte les alias `webkit` et `msedge`, retire les doublons et **remet toujours la liste
+dans cet ordre** : Edge passe en premier, quel que soit l'ordre de saisie. Les parcours hybrides et les
+agents IA prennent le premier navigateur de la famille Chromium demandé, Edge en priorité, car la console
+du site exige la permission « Local Network Access » propre à Chromium.
+
+La navigation privée tient sur deux niveaux. Au niveau de la **fenêtre**, Playwright donne à chaque test
+un contexte neuf, en mémoire, détruit à la fin du test. Au niveau du **navigateur**, `browserUse()` ajoute
+le drapeau natif de chacun. Le scénario `SC-WEB-PRIVATE` vérifie l'effet, sur chaque navigateur : une
+trace (stockage local, cookie persistant, IndexedDB) écrite dans une fenêtre n'est jamais lisible depuis
+une autre, ni après fermeture, ni en parallèle. Safari, enfin, est piloté par **WebKit**, son moteur :
+Playwright ne sait pas piloter Safari.app ; une recette sur un vrai Safari macOS reste manuelle.
 
 Les tests API n'ouvrent **aucun navigateur** : leurs fixtures n'utilisent que `request`. Ils s'exécutent
 en une à deux secondes pour 38 cas, ce qui en fait une suite de fumée idéale avant toute campagne Web.

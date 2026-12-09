@@ -38,7 +38,7 @@ npm ci
 ```
 
 ```bash
-npx playwright install --with-deps chromium
+npm run browsers:install
 ```
 
 ```bash
@@ -53,8 +53,9 @@ npm test
 npm run report && npm run report:open
 ```
 
-`npm test` compile le harnais, exécute les projets Web (Chromium), API et hybride en parallèle, puis
-laisse les résultats bruts dans `projects/practiceqa/allure-results`. Le rapport s'ouvre dans le
+`npm run browsers:install` installe les navigateurs de `BROWSERS` (Microsoft Edge par défaut, déjà présent
+sous Windows). `npm test` compile le harnais, exécute les projets Web (Edge, en navigation privée), API et
+hybride en parallèle, puis laisse les résultats bruts dans `projects/practiceqa/allure-results`. Le rapport s'ouvre dans le
 navigateur, en français.
 
 ### Commandes utiles
@@ -64,7 +65,8 @@ navigateur, en français.
 | Une couche seulement                     | `npm run test:web` · `npm run test:api` · `npm run test:hybrid`                                                           |
 | Fumée (cas `@smoke`)                     | `npm run test:smoke`                                                                                                      |
 | Un cas, un scénario, une étiquette       | `npm test -- --grep TC-LOGIN-003` · `--grep SC-API-ORDERS` · `--grep @negative`                                           |
-| Trois navigateurs                        | `BROWSERS=chromium,firefox,webkit npm run test:web`                                                                       |
+| Quatre navigateurs (Edge en premier)     | `BROWSERS=edge,chromium,firefox,safari npm run browsers:install` puis `… npm run test:web`                                |
+| Vérifier la navigation privée            | `npm test -- --grep @private-browsing`                                                                                    |
 | Mode interactif                          | `npm run test:ui -w @qa/practiceqa`                                                                                       |
 | Démonstration d'un échec dans le rapport | `npm run test:demo-failure`                                                                                               |
 | La suite détecte-t-elle les anomalies ?  | `npm run test:sentinel`                                                                                                   |
@@ -93,13 +95,14 @@ docs/                          documentation détaillée
 
 ## Ce que couvre la campagne
 
-| Couche  | Scénarios                                                                                                     | Cas | Points notables                                                           |
-| ------- | ------------------------------------------------------------------------------------------------------------- | --- | ------------------------------------------------------------------------- |
-| Web     | connexion, formulaire d'inscription, sélection et tri dans un tableau                                         | 16  | téléversement de fichier, tri naturel, dates, lignes repérées par contenu |
-| API     | authentification, catalogue (recherche, tri, pagination), administration, contrôle d'accès, commandes         | 38  | contrats stricts, BOLA, exposition de données, idempotence                |
-| Hybride | produit créé par l'API puis vu dans la console Web ; commande passée dans la console puis contrôlée par l'API | 4   | deux canaux dans un même test                                             |
+| Couche  | Scénarios                                                                                                     | Cas | Points notables                                                     |
+| ------- | ------------------------------------------------------------------------------------------------------------- | --- | ------------------------------------------------------------------- |
+| Web     | connexion, formulaire d'inscription, sélection et tri dans un tableau ; navigation privée (socle)             | 21  | téléversement de fichier, tri naturel, dates, traces entre fenêtres |
+| API     | authentification, catalogue (recherche, tri, pagination), administration, contrôle d'accès, commandes         | 38  | contrats stricts, BOLA, exposition de données, idempotence          |
+| Hybride | produit créé par l'API puis vu dans la console Web ; commande passée dans la console puis contrôlée par l'API | 4   | deux canaux dans un même test                                       |
 
-Résultats de référence : 58 tests verts (Chromium) ; la suite API s'exécute en environ 1,5 s avec
+Résultats de référence : 63 tests verts par campagne d'un navigateur (Edge par défaut), 126 avec les
+quatre navigateurs ; la suite API s'exécute en environ 1,5 s avec
 4 workers. En mode `buggy`, la sentinelle confirme que **7 anomalies sur 8** sont détectées, chacune par
 le cas prévu. La huitième (expiration des jetons) est documentée comme non couverte.
 

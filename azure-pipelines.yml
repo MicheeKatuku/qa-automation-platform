@@ -12,16 +12,16 @@ pr:
 
 schedules:
   - cron: '17 2 * * 1-5'
-    displayName: Campagne nocturne, trois navigateurs
+    displayName: Campagne nocturne, quatre navigateurs
     branches:
       include: [main]
     always: true
 
 parameters:
   - name: browsers
-    displayName: Navigateurs (séparés par des virgules)
+    displayName: Navigateurs (edge, chromium, firefox, safari ; Edge est prioritaire)
     type: string
-    default: chromium
+    default: edge
   - name: grep
     displayName: Filtre optionnel (@smoke, TC-LOGIN-003…)
     type: string
@@ -69,7 +69,7 @@ stages:
           parallel: 4
         variables:
           ${{ if eq(variables['Build.Reason'], 'Schedule') }}:
-            BROWSERS: chromium,firefox,webkit
+            BROWSERS: edge,chromium,firefox,safari
           ${{ else }}:
             BROWSERS: ${{ parameters.browsers }}
         steps:
@@ -82,8 +82,9 @@ stages:
               path: $(npm_config_cache)
           - script: npm ci --no-audit && npm run build
             displayName: Installation et compilation du harnais
-          - script: npx playwright install --with-deps ${BROWSERS//,/ }
-            displayName: Navigateurs Playwright
+          # Même liste que les tests (BROWSERS), dépendances système comprises ; Edge via le dépôt de Microsoft.
+          - script: npm run browsers:install -w @qa/practiceqa -- --with-deps
+            displayName: Navigateurs de la campagne
           - script: npx playwright test --shard=$(System.JobPositionInPhase)/$(System.TotalJobsInPhase) ${GREP:+--grep "$GREP"}
             displayName: Tests Playwright (shard $(System.JobPositionInPhase)/$(System.TotalJobsInPhase))
             workingDirectory: projects/practiceqa
@@ -132,7 +133,7 @@ stages:
             workingDirectory: projects/practiceqa
             displayName: Génération du rapport Allure
           - script: |
-              MIN_TESTS=58; [ -n "$GREP" ] && MIN_TESTS=1
+              MIN_TESTS=63; [ -n "$GREP" ] && MIN_TESTS=1
               npx allure quality-gate ./allure-results --max-failures 0 --min-tests-count "$MIN_TESTS"
             workingDirectory: projects/practiceqa
             displayName: Seuil de qualité

@@ -15,6 +15,7 @@
     "test:demo-failure": "cross-env DEMO_FAILURES=1 playwright test --grep @demo-failure",
     "test:ui": "playwright test --ui",
     "test:list": "playwright test --list",
+    "browsers:install": "node scripts/install-browsers.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "report": "allure generate ./allure-results --clean",
     "report:open": "allure open ./allure-report",

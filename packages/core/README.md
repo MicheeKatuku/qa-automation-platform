@@ -9,19 +9,19 @@ Compilée en CommonJS avec déclarations de types (`npm run build`). `@playwrigh
 
 ## Ce que fournit le harnais
 
-| Module         | Exports                                                                                            | Rôle                                                                                                |
-| -------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `fixtures`     | `test`                                                                                             | fixtures `evidence`, `page` (liée aux preuves), `steps`, `api`, `testCase`, `caseMetadata` (auto)   |
-| `api/matchers` | `expect`                                                                                           | `expect` de Playwright + `toHaveStatus(code)` et `toMatchSchema(schemaZod)`                         |
-| `config`       | `defineEnv`, `getCoreEnv`, `loadDotenv`                                                            | configuration validée par Zod ; valeurs vides et macros `$(NOM)` traitées comme absentes            |
-| `data`         | `createDatapoolLoader`, `caseSchema`, `describeScenario`, `forEachCase`, `interpolate`, `findCase` | datapools : chargement, jetons, validation, unicité, un test par cas, contrôle des cas orphelins    |
-| `reporting`    | `caseTitle`, `caseDetails`, `scenarioTitle`, `scenarioDetails`, `EvidenceCollector`                | titres, étiquettes Allure, captures et pièces jointes numérotées                                    |
-| `steps`        | `StepRunner`, `step`                                                                               | étapes Gherkin (`given/when/then/and/but`) avec captures ; décorateur `@step` pour les Page Objects |
-| `api`          | `ApiClient`, `ApiClientFactory`                                                                    | client HTTP typé, corps bruts transmis tels quels, échanges joints au rapport (masqués)             |
-| `web`          | `BasePage`, `BaseComponent`, `scopeHeadersToOrigin`                                                | base des Page Objects ; en-têtes sensibles limités à une origine                                    |
-| `services`     | `LocalService`, `findFreePort`                                                                     | démarrage d'un service local (port libre, attente de santé, journal circulaire)                     |
-| `security`     | `maskDeep`, `maskHeaders`, `isSensitiveKey`, `registerSensitiveKeys`, `MASK`                       | masquage des secrets dans tout ce qui part vers un rapport                                          |
-| —              | `z`                                                                                                | Zod réexporté : une seule version dans tout le dépôt                                                |
+| Module         | Exports                                                                                            | Rôle                                                                                                                                           |
+| -------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fixtures`     | `test`                                                                                             | fixtures `evidence`, `page` (liée aux preuves), `steps`, `api`, `testCase`, `caseMetadata` (auto), `openWindow`                                |
+| `api/matchers` | `expect`                                                                                           | `expect` de Playwright + `toHaveStatus(code)` et `toMatchSchema(schemaZod)`                                                                    |
+| `config`       | `defineEnv`, `getCoreEnv`, `loadDotenv`                                                            | configuration validée par Zod ; valeurs vides et macros `$(NOM)` traitées comme absentes                                                       |
+| `data`         | `createDatapoolLoader`, `caseSchema`, `describeScenario`, `forEachCase`, `interpolate`, `findCase` | datapools : chargement, jetons, validation, unicité, un test par cas, contrôle des cas orphelins                                               |
+| `reporting`    | `caseTitle`, `caseDetails`, `scenarioTitle`, `scenarioDetails`, `EvidenceCollector`                | titres, étiquettes Allure, captures et pièces jointes numérotées                                                                               |
+| `steps`        | `StepRunner`, `step`                                                                               | étapes Gherkin (`given/when/then/and/but`) avec captures ; décorateur `@step` pour les Page Objects                                            |
+| `api`          | `ApiClient`, `ApiClientFactory`                                                                    | client HTTP typé, corps bruts transmis tels quels, échanges joints au rapport (masqués)                                                        |
+| `web`          | `BasePage`, `BaseComponent`, `scopeHeadersToOrigin`, `browserUse`, `parseBrowsers`, `PrivacyProbe` | base des Page Objects ; en-têtes limités à une origine ; catalogue Edge → Chromium → Firefox → Safari en navigation privée ; sonde d'isolement |
+| `services`     | `LocalService`, `findFreePort`                                                                     | démarrage d'un service local (port libre, attente de santé, journal circulaire)                                                                |
+| `security`     | `maskDeep`, `maskHeaders`, `isSensitiveKey`, `registerSensitiveKeys`, `MASK`                       | masquage des secrets dans tout ce qui part vers un rapport                                                                                     |
+| —              | `z`                                                                                                | Zod réexporté : une seule version dans tout le dépôt                                                                                           |
 
 ## Exemple minimal
 
@@ -51,6 +51,22 @@ describeScenario(pool, () => {
   });
 });
 ```
+
+## Navigateurs et navigation privée
+
+```ts
+// playwright.config.ts d'un projet
+import { browserUse, parseBrowsers } from '@qa/core';
+
+const browsers = parseBrowsers(process.env.BROWSERS ?? 'edge'); // alias webkit → safari, ordre de priorité imposé
+export default defineConfig({
+  projects: browsers.map((name) => ({ name: `web-${name}`, use: browserUse(name) })), // privé par défaut
+});
+```
+
+`browserUse(name)` renvoie le profil d'appareil, le canal (`msedge` pour Edge) et les drapeaux natifs de
+navigation privée. `PrivacyProbe` et `isEphemeralContext()` permettent de vérifier, dans un test, qu'aucune
+trace ne passe d'une fenêtre à l'autre ; la fixture `openWindow` ouvre ces fenêtres supplémentaires.
 
 ## Règles de contribution
 

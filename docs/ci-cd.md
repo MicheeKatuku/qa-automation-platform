@@ -27,16 +27,16 @@ flowchart LR
   T1 & T2 & T3 & T4 --> M --> G --> QG --> P
 ```
 
-|                   | GitHub Actions                            | GitLab CI                     | Jenkins                      | Azure Pipelines                  |
-| ----------------- | ----------------------------------------- | ----------------------------- | ---------------------------- | -------------------------------- |
-| Fichier           | `.github/workflows/e2e.yml`               | `.gitlab-ci.yml`              | `Jenkinsfile`                | `azure-pipelines.yml`            |
-| Navigateurs       | image `mcr.microsoft.com/playwright`      | même image                    | même image (agent Docker)    | `playwright install --with-deps` |
-| Shards            | `matrix.shard`                            | `parallel: 4`                 | `matrix` (axe `SHARD`)       | `strategy.parallel: 4`           |
-| Fusion            | artefacts `merge-multiple`                | artefacts des jobs parallèles | `stash` / `unstash`          | artefacts de pipeline            |
-| Résultats JUnit   | (dans Allure)                             | `reports:junit`               | étape `junit`                | `PublishTestResults@2`           |
-| Historique Allure | `actions/cache`                           | `cache` par branche           | (à brancher sur un stockage) | (idem)                           |
-| Publication       | GitHub Pages si `PUBLISH_REPORT_TO_PAGES` | GitLab Pages, idem            | HTML Publisher               | artefact `allure-report`         |
-| Campagne nocturne | `schedule`, 3 navigateurs                 | planification GitLab          | `cron('H 2 * * 1-5')`        | `schedules`, 3 navigateurs       |
+|                   | GitHub Actions                                                              | GitLab CI                       | Jenkins                                        | Azure Pipelines                   |
+| ----------------- | --------------------------------------------------------------------------- | ------------------------------- | ---------------------------------------------- | --------------------------------- |
+| Fichier           | `.github/workflows/e2e.yml`                                                 | `.gitlab-ci.yml`                | `Jenkinsfile`                                  | `azure-pipelines.yml`             |
+| Navigateurs       | image `mcr.microsoft.com/playwright` + Edge installé par `browsers:install` | même image + `browsers:install` | image + Edge (`ci/playwright-edge.Dockerfile`) | `browsers:install -- --with-deps` |
+| Shards            | `matrix.shard`                                                              | `parallel: 4`                   | `matrix` (axe `SHARD`)                         | `strategy.parallel: 4`            |
+| Fusion            | artefacts `merge-multiple`                                                  | artefacts des jobs parallèles   | `stash` / `unstash`                            | artefacts de pipeline             |
+| Résultats JUnit   | (dans Allure)                                                               | `reports:junit`                 | étape `junit`                                  | `PublishTestResults@2`            |
+| Historique Allure | `actions/cache`                                                             | `cache` par branche             | (à brancher sur un stockage)                   | (idem)                            |
+| Publication       | GitHub Pages si `PUBLISH_REPORT_TO_PAGES`                                   | GitLab Pages, idem              | HTML Publisher                                 | artefact `allure-report`          |
+| Campagne nocturne | `schedule`, 4 navigateurs                                                   | planification GitLab            | `cron('H 2 * * 1-5')`                          | `schedules`, 4 navigateurs        |
 
 ## 2. Choix de conception
 
@@ -45,6 +45,18 @@ version exacte attendue par `@playwright/test`. Le temps d'installation dispara�
 dépend plus de la machine. Contrepartie : la version de l'image (`v1.65.2-noble`) doit être mise à jour
 **en même temps** que le paquet npm. Dependabot regroupe les mises à jour Playwright pour faciliter ce
 geste, mais ne modifie pas l'étiquette de l'image.
+
+**Edge, navigateur prioritaire.** Microsoft Edge n'est pas dans l'image officielle : c'est un navigateur
+de marque, installé depuis le dépôt apt de Microsoft. `npm run browsers:install` (script
+`projects/practiceqa/scripts/install-browsers.mjs`) lit `BROWSERS`, résout les alias avec le catalogue
+de `@qa/core` et installe exactement ce qu'il faut, Edge compris. GitHub, GitLab et Azure l'appellent à
+chaque exécution (comptez une trentaine de secondes pour Edge). Jenkins, dont les conteneurs tournent sans
+droits root, utilise une image dérivée qui contient déjà Edge : `ci/playwright-edge.Dockerfile`,
+construite une fois puis gardée en cache par l'agent.
+
+**Navigation privée partout.** Les projets à navigateur reçoivent les drapeaux natifs (Edge
+`--inprivate`, Chromium `--incognito`, Firefox `browser.privatebrowsing.autostart`) en plus du contexte
+éphémère de Playwright. Le scénario `SC-WEB-PRIVATE` le vérifie sur chaque navigateur, sans charger le site.
 
 **Échec isolé, campagne complète.** `fail-fast: false` (GitHub), `catchError` → `UNSTABLE` (Jenkins),
 `succeededOrFailed()` (Azure), `when: always` (GitLab) : un shard rouge n'annule ni les autres shards
@@ -61,12 +73,12 @@ s'exécute en quelques secondes. Elle vérifie que la suite _sait encore échoue
 
 ## 3. Paramètres d'une exécution
 
-| Paramètre                        | Défaut                                        | Rôle                                                |
-| -------------------------------- | --------------------------------------------- | --------------------------------------------------- |
-| `BROWSERS`                       | `chromium` (nuit : `chromium,firefox,webkit`) | projets Web générés                                 |
-| `GREP`                           | vide                                          | filtre : `@smoke`, `TC-LOGIN-003`, `SC-API-ORDERS`… |
-| `MIN_TESTS` / `ALLURE_MIN_TESTS` | `58`                                          | seuil minimal de tests (1 si un filtre est donné)   |
-| `PUBLISH_REPORT_TO_PAGES`        | non défini                                    | publie le rapport (branche principale)              |
+| Paramètre                        | Défaut                                         | Rôle                                                |
+| -------------------------------- | ---------------------------------------------- | --------------------------------------------------- |
+| `BROWSERS`                       | `edge` (nuit : `edge,chromium,firefox,safari`) | projets Web générés, Edge toujours en premier       |
+| `GREP`                           | vide                                           | filtre : `@smoke`, `TC-LOGIN-003`, `SC-API-ORDERS`… |
+| `MIN_TESTS` / `ALLURE_MIN_TESTS` | `63`                                           | seuil minimal de tests (1 si un filtre est donné)   |
+| `PUBLISH_REPORT_TO_PAGES`        | non défini                                     | publie le rapport (branche principale)              |
 
 Le parallélisme se règle à deux niveaux : le **nombre de shards** dans le fichier de pipeline, et le
 **nombre de workers** par shard (`WORKERS`, `50 %` des cœurs par défaut en CI). Les tests API et
@@ -107,7 +119,7 @@ visibilité du site. Les artefacts de pipeline, eux, héritent des droits du dé
 **GitHub** : rien à faire pour les PR et `main`. Facultatif : secrets `PQA_KEY`, variable
 `PUBLISH_REPORT_TO_PAGES=true` et source Pages « GitHub Actions ».
 
-**GitLab** : rien à faire. Pour la nuit : _Build → Pipeline schedules_, variable `BROWSERS=chromium,firefox,webkit`.
+**GitLab** : rien à faire. Pour la nuit : _Build → Pipeline schedules_, variable `BROWSERS=edge,chromium,firefox,safari`.
 
 **Jenkins** : job _Pipeline_ ou _Multibranch_ pointant sur le dépôt ; plugins Docker Pipeline, JUnit,
 HTML Publisher. Les agents doivent disposer de Docker.

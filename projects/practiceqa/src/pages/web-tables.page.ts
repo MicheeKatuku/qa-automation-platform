@@ -1,10 +1,11 @@
 import type { Locator } from '@playwright/test';
-import { BasePage, step } from '@qa/core';
+import { step } from '@qa/core';
+import { SitePage } from './site-page';
 
 export type SortColumn = 'id' | 'customer' | 'amount' | 'date' | 'status';
 
 /** Page « Web Tables » — /elements/web-tables (sélection de lignes et tri multi-pages) */
-export class WebTablesPage extends BasePage {
+export class WebTablesPage extends SitePage {
   protected readonly path = '/elements/web-tables';
 
   readonly usersTable = this.testId('users-table');
@@ -18,6 +19,7 @@ export class WebTablesPage extends BasePage {
 
   protected override async waitUntilReady(): Promise<void> {
     await this.usersTable.waitFor({ state: 'visible' });
+    await this.waitUntilInteractive();
   }
 
   /** Ligne du tableau des employés contenant tous les textes donnés (nom, équipe, ville…). */

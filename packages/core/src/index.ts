@@ -42,6 +42,17 @@ export {
 
 export { BasePage, BaseComponent } from './web/base-page';
 export { scopeHeadersToOrigin } from './web/scoped-headers';
+export {
+  BROWSER_NAMES,
+  BROWSER_PROFILES,
+  parseBrowsers,
+  privateLaunchOptions,
+  browserUse,
+  type BrowserName,
+  type BrowserProfile,
+  type BrowserUseOptions,
+} from './web/browsers';
+export { PrivacyProbe, isEphemeralContext, type BrowserTrace } from './web/privacy-probe';
 
 export { LocalService, findFreePort, type LocalServiceOptions } from './services/local-service';
 

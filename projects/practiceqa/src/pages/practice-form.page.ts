@@ -1,5 +1,6 @@
 import type { Locator } from '@playwright/test';
-import { BasePage, step } from '@qa/core';
+import { step } from '@qa/core';
+import { SitePage } from './site-page';
 
 export type Gender = 'male' | 'female' | 'other';
 export type Hobby = 'reading' | 'music' | 'sports';
@@ -20,7 +21,7 @@ export interface StudentRegistration {
 }
 
 /** Page « Practice Form » (inscription d'un étudiant) — /forms/practice-form */
-export class PracticeFormPage extends BasePage {
+export class PracticeFormPage extends SitePage {
   protected readonly path = '/forms/practice-form';
 
   readonly firstName = this.testId('first-name');
@@ -38,6 +39,7 @@ export class PracticeFormPage extends BasePage {
 
   protected override async waitUntilReady(): Promise<void> {
     await this.submitButton.waitFor({ state: 'visible' });
+    await this.waitUntilInteractive();
   }
 
   gender(value: Gender): Locator {

@@ -81,7 +81,7 @@ flowchart TB
    et ajuster `shard: [1..N]` quand la campagne grossit. Au-delà, le coût de démarrage d'un shard
    (installation, compilation) domine.
 2. **Sélectionner selon l'événement.** PR : `--only-changed=origin/main` (tests touchés par le diff) et
-   `@smoke`. Nuit : tout, trois navigateurs. Relance : `allure agent select` → plan des seuls échecs.
+   `@smoke`. Nuit : tout, quatre navigateurs (Edge en tête). Relance : `allure agent select` → plan des seuls échecs.
 3. **Alléger les rapports des grandes campagnes.** Une capture par étape coûte environ 18 Mo pour
    60 tests. Pour la nuit multi-navigateurs : `STEP_SCREENSHOTS=failure`. Garder `all` pour la recette
    et les PR.

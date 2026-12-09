@@ -30,6 +30,23 @@ export const LoginCase = caseSchema(
 );
 export type LoginCase = z.infer<typeof LoginCase>;
 
+/* Navigation privée : une trace écrite dans une fenêtre ne doit jamais être lisible depuis une autre. */
+export const PrivateBrowsingCase = caseSchema(
+  z
+    .object({
+      /** Trace déposée par le site : stockage local, cookie persistant ou base IndexedDB. */
+      trace: z.enum(['localStorage', 'cookie', 'indexedDB']),
+      /** after-close : recherchée après fermeture de la fenêtre ; concurrent : depuis une fenêtre ouverte en même temps. */
+      window: z.enum(['after-close', 'concurrent']),
+      /** Valeur écrite, unique par exécution (jeton ${uniq}). */
+      marker: z.string().min(3),
+    })
+    .strict(),
+  /** Ce que lit l'autre fenêtre : null = aucune trace (seule valeur admise en navigation privée). */
+  z.object({ traceInOtherWindow: z.null() }).strict(),
+);
+export type PrivateBrowsingCase = z.infer<typeof PrivateBrowsingCase>;
+
 const StudentSchema = z
   .object({
     firstName: z.string(),

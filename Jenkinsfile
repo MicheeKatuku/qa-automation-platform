@@ -3,6 +3,8 @@
 // Identifiants facultatifs (Credentials > Secret text) : « pqa-key », « pqa-student-password ».
 
 def PLAYWRIGHT_IMAGE = 'mcr.microsoft.com/playwright:v1.65.2-noble' // DOIT suivre @playwright/test
+// Les shards utilisent cette image + Microsoft Edge (ci/playwright-edge.Dockerfile, construite une fois puis en cache) :
+// les conteneurs Jenkins tournent sans droits root et ne peuvent pas installer Edge à la volée.
 
 pipeline {
   agent none
@@ -15,7 +17,7 @@ pipeline {
   }
 
   parameters {
-    string(name: 'BROWSERS', defaultValue: 'chromium', description: 'Navigateurs : chromium, firefox, webkit (séparés par des virgules)')
+    string(name: 'BROWSERS', defaultValue: 'edge', description: 'Navigateurs : edge, chromium, firefox, safari (séparés par des virgules ; Edge est prioritaire)')
     string(name: 'GREP', defaultValue: '', description: 'Filtre optionnel : @smoke, TC-LOGIN-003, SC-API-ORDERS…')
   }
 
@@ -54,7 +56,7 @@ pipeline {
             values '1', '2', '3', '4'
           }
         }
-        agent { docker { image PLAYWRIGHT_IMAGE; args '--ipc=host' } }
+        agent { dockerfile { filename 'ci/playwright-edge.Dockerfile'; args '--ipc=host' } }
         environment {
           HOME = "${env.WORKSPACE}"
           npm_config_cache = "${env.WORKSPACE}/.npm"
@@ -99,7 +101,7 @@ pipeline {
         dir('projects/practiceqa') {
           sh 'npm run report'
           sh '''
-            MIN_TESTS=58; [ -n "$GREP" ] && MIN_TESTS=1
+            MIN_TESTS=63; [ -n "$GREP" ] && MIN_TESTS=1
             npx allure quality-gate ./allure-results --max-failures 0 --min-tests-count "$MIN_TESTS"
           '''
         }

@@ -1,4 +1,5 @@
-import { BasePage, step } from '@qa/core';
+import { step } from '@qa/core';
+import { SitePage } from './site-page';
 
 export type ConsoleUser = 'ravi' | 'meera' | 'admin';
 
@@ -12,7 +13,7 @@ export interface ConsoleRequest {
  * Console « Try it here » de la page /api-practice : elle envoie, depuis le navigateur,
  * des requêtes vers la Practice API qui tourne en local. C'est le point de jonction des tests hybrides.
  */
-export class ApiConsolePage extends BasePage {
+export class ApiConsolePage extends SitePage {
   protected readonly path = '/api-practice';
 
   readonly console = this.testId('api-console');
@@ -28,6 +29,7 @@ export class ApiConsolePage extends BasePage {
 
   protected override async waitUntilReady(): Promise<void> {
     await this.console.waitFor({ state: 'visible' });
+    await this.waitUntilInteractive();
   }
 
   @step('Connecter la console au serveur local (port {0})')

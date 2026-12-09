@@ -1,0 +1,52 @@
+{
+  "scenario": {
+    "id": "SC-WEB-PRIVATE",
+    "title": "Les tests Web s'exécutent en navigation privée",
+    "epic": "Socle d'exécution",
+    "feature": "Navigation privée",
+    "story": "Aucune trace ne passe d'une fenêtre à l'autre",
+    "layer": "web",
+    "owner": "equipe-qa",
+    "specification": "scenarios/web/private-browsing.scenario.md",
+    "description": "Contrôle du socle, exécuté sur chaque navigateur de la campagne (Edge, Chromium, Firefox, Safari/WebKit). La page est servie par Playwright sur une origine fictive en .test : aucun chargement du site testé, aucune requête vers Internet.",
+    "tags": ["@private-browsing"]
+  },
+  "cases": [
+    {
+      "id": "TC-PRIV-001",
+      "title": "Le stockage local disparaît à la fermeture de la fenêtre privée",
+      "severity": "critical",
+      "tags": ["@smoke"],
+      "data": { "trace": "localStorage", "window": "after-close", "marker": "trace-${uniq:8}" },
+      "expected": { "traceInOtherWindow": null }
+    },
+    {
+      "id": "TC-PRIV-002",
+      "title": "Un cookie persistant disparaît à la fermeture de la fenêtre privée",
+      "severity": "critical",
+      "data": { "trace": "cookie", "window": "after-close", "marker": "trace-${uniq:8}" },
+      "expected": { "traceInOtherWindow": null }
+    },
+    {
+      "id": "TC-PRIV-003",
+      "title": "Une base IndexedDB disparaît à la fermeture de la fenêtre privée",
+      "severity": "normal",
+      "data": { "trace": "indexedDB", "window": "after-close", "marker": "trace-${uniq:8}" },
+      "expected": { "traceInOtherWindow": null }
+    },
+    {
+      "id": "TC-PRIV-004",
+      "title": "Deux fenêtres privées simultanées ne partagent pas le stockage local",
+      "severity": "normal",
+      "data": { "trace": "localStorage", "window": "concurrent", "marker": "trace-${uniq:8}" },
+      "expected": { "traceInOtherWindow": null }
+    },
+    {
+      "id": "TC-PRIV-005",
+      "title": "Deux fenêtres privées simultanées ne partagent pas les cookies",
+      "severity": "normal",
+      "data": { "trace": "cookie", "window": "concurrent", "marker": "trace-${uniq:8}" },
+      "expected": { "traceInOtherWindow": null }
+    }
+  ]
+}

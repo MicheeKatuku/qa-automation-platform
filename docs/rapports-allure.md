@@ -90,7 +90,7 @@ et de diff d'images. Il est plus technique et moins orienté recette.
 En CI, après la fusion des shards :
 
 ```bash
-npx allure quality-gate ./allure-results --max-failures 0 --min-tests-count 58
+npx allure quality-gate ./allure-results --max-failures 0 --min-tests-count 63
 ```
 
 Le second seuil est le plus précieux. Une campagne **vide** (filtre `--grep` erroné, shard mal configuré,

@@ -1,24 +1,31 @@
 import os from 'node:os';
-import { defineConfig, devices, type Project } from '@playwright/test';
+import { defineConfig, type Project } from '@playwright/test';
+import { BROWSER_PROFILES, browserUse, type BrowserName } from '@qa/core';
 import { env } from './src/config/env';
 import { ALLURE_RESULTS_DIR } from './src/support/global-setup';
 
-const browserDevices = {
-  chromium: devices['Desktop Chrome'],
-  firefox: devices['Desktop Firefox'],
-  webkit: devices['Desktop Safari'],
-} as const;
+/* Navigation privée par défaut ; binaire Chromium imposé seulement s'il est fourni (sans effet sur Edge). */
+const useBrowser = (name: BrowserName) =>
+  browserUse(name, {
+    private: env.PRIVATE_BROWSING,
+    ...(name === 'chromium' && env.CHROMIUM_EXECUTABLE_PATH ? { executablePath: env.CHROMIUM_EXECUTABLE_PATH } : {}),
+  });
 
-const webProjects: Project[] = env.BROWSERS.map((browser) => ({
-  name: `web-${browser}`,
+/* Un projet par navigateur, dans l'ordre de priorité : Edge d'abord. */
+const webProjects: Project[] = env.BROWSERS.map((name) => ({
+  name: `web-${name}`,
   testDir: './tests/web',
-  use: {
-    ...browserDevices[browser],
-    ...(browser === 'chromium' && env.CHROMIUM_EXECUTABLE_PATH
-      ? { launchOptions: { executablePath: env.CHROMIUM_EXECUTABLE_PATH } }
-      : {}),
-  },
+  use: useBrowser(name),
 }));
+
+/*
+ * Navigateur de référence des parcours hybrides et des agents IA : le premier navigateur de la famille
+ * Chromium demandé (Edge en priorité). La console du site appelle l'API locale du worker, ce qui exige la
+ * permission « Local Network Access » propre à Chromium (voir src/fixtures). Sans Chromium dans la liste,
+ * Edge est retenu ; scripts/install-browsers.mjs applique la même règle.
+ */
+const referenceBrowser: BrowserName =
+  env.BROWSERS.find((name) => BROWSER_PROFILES[name].engine === 'chromium') ?? 'edge';
 
 export default defineConfig({
   testDir: './tests',
@@ -52,7 +59,9 @@ export default defineConfig({
           application: env.BASE_URL,
           practice_api: env.PRACTICE_API_URL ?? 'serveur local par worker',
           practice_api_mode: env.PRACTICE_API_MODE,
-          browsers: env.BROWSERS.join(', '),
+          browsers: env.BROWSERS.map((name) => BROWSER_PROFILES[name].label).join(', '),
+          hybrid_browser: BROWSER_PROFILES[referenceBrowser].label,
+          private_browsing: env.PRIVATE_BROWSING ? 'oui' : 'non',
           node: process.version,
           os: `${os.platform()} ${os.release()}`,
         },
@@ -80,7 +89,7 @@ export default defineConfig({
     ...webProjects,
     /* Projet « graine » des agents IA, présent uniquement dans les sessions MCP (PW_AGENTS=1). */
     ...(process.env['PW_AGENTS'] === '1'
-      ? [{ name: 'agents', testDir: './tests/agents', use: { ...devices['Desktop Chrome'] } }]
+      ? [{ name: 'agents', testDir: './tests/agents', use: useBrowser(referenceBrowser) }]
       : []),
     {
       /* Tests d'API purs : aucun navigateur n'est lancé. */
@@ -91,10 +100,7 @@ export default defineConfig({
       /* Tests hybrides : préparation/vérification par l'API, parcours dans le navigateur. */
       name: 'hybrid',
       testDir: './tests/hybrid',
-      use: {
-        ...devices['Desktop Chrome'],
-        ...(env.CHROMIUM_EXECUTABLE_PATH ? { launchOptions: { executablePath: env.CHROMIUM_EXECUTABLE_PATH } } : {}),
-      },
+      use: useBrowser(referenceBrowser),
     },
   ],
 });

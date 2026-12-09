@@ -1,4 +1,4 @@
-import { defineEnv, z } from '@qa/core';
+import { BROWSER_NAMES, defineEnv, parseBrowsers, z } from '@qa/core';
 
 /**
  * Configuration du projet, lue depuis l'environnement (fichier .env en local, variables/secrets en CI).
@@ -28,18 +28,26 @@ export const env = defineEnv({
   PRACTICE_API_RAVI_PASSWORD: z.string().default('Ravi@123'),
   PRACTICE_API_MEERA_PASSWORD: z.string().default('Meera@123'),
 
-  /** Navigateurs à couvrir pour les tests Web : chromium, firefox, webkit (liste séparée par des virgules). */
+  /**
+   * Navigateurs des tests Web : edge, chromium, firefox, safari (alias : webkit, msedge), séparés par des virgules.
+   * Ils s'exécutent toujours dans l'ordre de priorité (Edge d'abord), quel que soit l'ordre de saisie.
+   * Safari est piloté par WebKit, son moteur : Playwright ne pilote pas Safari.app.
+   */
   BROWSERS: z
     .string()
-    .default('chromium')
-    .transform((value) =>
-      value
-        .split(',')
-        .map((item) => item.trim())
-        .filter(Boolean),
-    )
-    .pipe(z.array(z.enum(['chromium', 'firefox', 'webkit'])).min(1)),
-  /** Navigateur Chromium déjà installé sur la machine (postes verrouillés, images CI personnalisées). */
+    .default('edge')
+    .transform((value, ctx) => {
+      try {
+        return parseBrowsers(value);
+      } catch (error) {
+        ctx.addIssue({ code: 'custom', message: (error as Error).message });
+        return z.NEVER;
+      }
+    })
+    .pipe(z.array(z.enum(BROWSER_NAMES)).min(1, 'au moins un navigateur')),
+  /** Navigation privée (InPrivate, incognito, privatebrowsing) : activée par défaut, à ne désactiver que pour un diagnostic. */
+  PRIVATE_BROWSING: z.stringbool().default(true),
+  /** Binaire Chromium déjà installé sur la machine (postes verrouillés, images CI personnalisées). Sans effet sur Edge. */
   CHROMIUM_EXECUTABLE_PATH: z.string().optional(),
   HEADLESS: z.stringbool().default(true),
   /** Vidéo des tests : conservée seulement en cas d'échec par défaut (coûteuse en temps et en stockage). */

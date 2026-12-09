@@ -19,10 +19,11 @@ stages: [verify, test, report, deploy]
 
 variables:
   CI: 'true'
-  # Remplaçable au lancement manuel (Run pipeline) ou dans une planification nocturne.
-  BROWSERS: chromium
+  # Edge, navigateur prioritaire. Remplaçable au lancement manuel (Run pipeline) ou dans une planification
+  # nocturne : edge,chromium,firefox,safari.
+  BROWSERS: edge
   GREP: ''
-  MIN_TESTS: '58'
+  MIN_TESTS: '63'
   npm_config_cache: $CI_PROJECT_DIR/.npm
 
 default:
@@ -56,6 +57,8 @@ e2e:
   script:
     - npm run build
     - cd projects/practiceqa
+    # Edge n'est pas dans l'image : il s'installe depuis le dépôt de Microsoft.
+    - npm run browsers:install
     - npx playwright test --shard="$CI_NODE_INDEX/$CI_NODE_TOTAL" ${GREP:+--grep "$GREP"}
   artifacts:
     when: always

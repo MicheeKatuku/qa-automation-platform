@@ -1,4 +1,5 @@
-import { BasePage, step } from '@qa/core';
+import { step } from '@qa/core';
+import { SitePage } from './site-page';
 
 export interface LoginInput {
   username: string;
@@ -7,7 +8,7 @@ export interface LoginInput {
 }
 
 /** Page « Login Form » — /elements/login-form */
-export class LoginFormPage extends BasePage {
+export class LoginFormPage extends SitePage {
   protected readonly path = '/elements/login-form';
 
   readonly usernameInput = this.testId('login-username');
@@ -20,6 +21,7 @@ export class LoginFormPage extends BasePage {
 
   protected override async waitUntilReady(): Promise<void> {
     await this.submitButton.waitFor({ state: 'visible' });
+    await this.waitUntilInteractive();
   }
 
   @step('Saisir l’identifiant « {0.username} » et le mot de passe')

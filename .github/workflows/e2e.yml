@@ -7,13 +7,13 @@ on:
     branches: [main]
   pull_request:
   schedule:
-    # Nuit des jours ouvrés : campagne complète sur les trois moteurs de navigateur.
+    # Nuit des jours ouvrés : campagne complète sur les quatre navigateurs (Edge, Chromium, Firefox, Safari).
     - cron: '17 2 * * 1-5'
   workflow_dispatch:
     inputs:
       browsers:
-        description: Navigateurs, séparés par des virgules (chromium, firefox, webkit)
-        default: chromium
+        description: Navigateurs, séparés par des virgules (edge, chromium, firefox, safari)
+        default: edge
       grep:
         description: Filtre optionnel (ex. @smoke, TC-LOGIN-003, SC-API-ORDERS)
         default: ''
@@ -76,7 +76,8 @@ jobs:
     env:
       # Firefox refuse de démarrer si HOME n'appartient pas à l'utilisateur du conteneur.
       HOME: /root
-      BROWSERS: ${{ inputs.browsers || (github.event_name == 'schedule' && 'chromium,firefox,webkit') || 'chromium' }}
+      # Edge est le navigateur prioritaire : seul à chaque push, accompagné des trois autres la nuit.
+      BROWSERS: ${{ inputs.browsers || (github.event_name == 'schedule' && 'edge,chromium,firefox,safari') || 'edge' }}
       # Entrée utilisateur transmise par variable, jamais interpolée dans le script (injection de commande).
       GREP: ${{ inputs.grep }}
       # Secrets facultatifs : absents, ils sont ignorés et les valeurs par défaut s'appliquent.
@@ -90,6 +91,9 @@ jobs:
           key: npm-${{ hashFiles('package-lock.json') }}
       - run: npm ci
       - run: npm run build
+      # Edge n'est pas dans l'image : il s'installe depuis le dépôt de Microsoft (Chromium, Firefox, WebKit y sont déjà).
+      - name: Navigateurs de la campagne
+        run: npm run browsers:install -w @qa/practiceqa
       - name: Tests Playwright
         working-directory: projects/practiceqa
         run: npx playwright test --shard=${{ matrix.shard }}/${{ strategy.job-total }} ${GREP:+--grep "$GREP"}
@@ -116,7 +120,7 @@ jobs:
     timeout-minutes: 15
     env:
       # Garde-fou contre une campagne vide (filtre ou shard mal configuré) ; ignoré si un filtre est demandé.
-      MIN_TESTS: ${{ inputs.grep && '1' || vars.ALLURE_MIN_TESTS || '58' }}
+      MIN_TESTS: ${{ inputs.grep && '1' || vars.ALLURE_MIN_TESTS || '63' }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
