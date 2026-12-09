@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Manuel technique — QA Automation Platform</title>
+<style>
+  :root {
+    --ink: #16181C; --muted: #50545A; --faint: #8A867C; --hair: #D9D4C8; --paper: #F6F4EE;
+    --accent: #D9472B; --code: #F3F0E9;
+    --sans: Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    --display: 'Inter Display', Inter, 'Segoe UI', Arial, sans-serif;
+    --mono: 'JetBrains Mono', Consolas, 'SFMono-Regular', monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font: 9.6pt/1.55 var(--sans); color: var(--ink); margin: 0; hyphens: auto; }
+
+  /* Couverture */
+  .cover { height: 247mm; display: flex; flex-direction: column; page-break-after: always; }
+  .cover .bar { height: 4px; background: var(--ink); }
+  .cover .kicker { margin-top: 14mm; font: 600 8.5pt var(--mono); letter-spacing: 2px; color: var(--accent); }
+  .cover h1 { font: 700 34pt/1.05 var(--display); letter-spacing: -.8px; margin: 6mm 0 0; }
+  .cover h1 span { color: var(--faint); }
+  .cover .sub { font-size: 12pt; color: var(--muted); margin-top: 7mm; max-width: 140mm; line-height: 1.5; }
+  .cover .layers { margin-top: 16mm; display: grid; gap: 2.2mm; }
+  .cover .layers div { border: 1px solid var(--ink); padding: 3mm 4mm; display: grid; grid-template-columns: 12mm 1fr auto; font-size: 10.5pt; }
+  .cover .layers div.dash { border-style: dashed; }
+  .cover .layers div.dark { background: var(--ink); color: #F3F0E9; }
+  .cover .layers b { font: 600 8.5pt var(--mono); color: var(--accent); }
+  .cover .layers i { font: normal 8pt var(--mono); color: var(--faint); }
+  .cover .meta { margin-top: auto; border-top: 1px solid var(--hair); padding-top: 4mm; font: 8pt/1.7 var(--mono); color: var(--muted); display: flex; justify-content: space-between; }
+
+  /* Sommaire */
+  .toc { page-break-after: always; }
+  .toc h2 { font: 700 20pt var(--display); margin: 0 0 6mm; border-bottom: 2px solid var(--ink); padding-bottom: 3mm; }
+  #toc-list { list-style: none; padding: 0; margin: 0; columns: 1; }
+  #toc-list a { color: var(--ink); text-decoration: none; }
+  .toc-h1 { font: 600 10.5pt var(--sans); margin-top: 3.4mm; }
+  .toc-h2 { font-size: 8.8pt; color: var(--muted); padding-left: 10mm; margin-top: .5mm; }
+  .toc-n { display: inline-block; width: 10mm; font: 600 8.5pt var(--mono); color: var(--accent); }
+  .toc-h2 a { color: var(--muted) !important; }
+
+  /* Chapitres */
+  main section.chapter { page-break-before: always; }
+  main section.chapter:first-child { page-break-before: auto; }
+  h1 { font: 700 21pt/1.1 var(--display); letter-spacing: -.4px; margin: 0 0 2mm; padding-top: 2mm; }
+  h1 .n { display: block; font: 600 8.5pt var(--mono); color: var(--accent); letter-spacing: 2px; margin-bottom: 3mm; }
+  .chapo { font-size: 11pt; line-height: 1.55; color: var(--muted); margin: 3mm 0 6mm; padding-bottom: 5mm; border-bottom: 2px solid var(--ink); }
+  h2 { font: 650 13pt/1.25 var(--display); margin: 7mm 0 2mm; page-break-after: avoid; }
+  h3 { font: 600 10.5pt/1.3 var(--sans); margin: 5mm 0 1.5mm; page-break-after: avoid; }
+  p { margin: 0 0 2.6mm; text-align: justify; }
+  ul, ol { margin: 0 0 3mm; padding-left: 5mm; }
+  li { margin-bottom: 1mm; }
+  strong { font-weight: 600; }
+  a { color: var(--ink); }
+  code { font: 8.4pt var(--mono); background: var(--code); padding: .2mm 1mm; border-radius: 1px; hyphens: none; overflow-wrap: anywhere; }
+  pre { font: 8pt/1.5 var(--mono); background: var(--code); border-left: 2px solid var(--ink); padding: 3mm 4mm;
+        margin: 2mm 0 4mm; white-space: pre-wrap; word-break: break-word; page-break-inside: avoid; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  pre .c { color: #8A867C; } pre .k { color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4.5mm; font-size: 8.4pt; line-height: 1.4; page-break-inside: auto; }
+  thead { display: table-header-group; }
+  tr { page-break-inside: avoid; }
+  th { text-align: left; font-weight: 600; border-bottom: 1.5px solid var(--ink); padding: 1.6mm 2mm 1.6mm 0; vertical-align: bottom; }
+  td { border-bottom: 1px solid var(--hair); padding: 1.6mm 2mm 1.6mm 0; vertical-align: top; }
+  td code, th code { font-size: 7.8pt; }
+  td:first-child code { white-space: nowrap; }
+  .note { border-left: 3px solid var(--accent); background: #FBF3F0; padding: 2.5mm 4mm; margin: 3mm 0 4mm; font-size: 9pt; page-break-inside: avoid; }
+  .note p:last-child { margin-bottom: 0; }
+  .note .t { font: 600 7.8pt var(--mono); letter-spacing: 1.5px; color: var(--accent); display: block; margin-bottom: 1mm; }
+  .tip { border-left: 3px solid var(--ink); background: #F3F0E9; padding: 2.5mm 4mm; margin: 3mm 0 4mm; font-size: 9pt; page-break-inside: avoid; }
+  .tip .t { font: 600 7.8pt var(--mono); letter-spacing: 1.5px; display: block; margin-bottom: 1mm; }
+  figure { margin: 3mm 0 5mm; page-break-inside: avoid; }
+  figcaption { font-size: 8pt; color: var(--faint); margin-top: 1.5mm; font-style: italic; }
+  .steps { counter-reset: step; list-style: none; padding: 0; }
+  .steps > li { counter-increment: step; position: relative; padding-left: 10mm; margin-bottom: 3mm; }
+  .steps > li::before { content: counter(step, decimal-leading-zero); position: absolute; left: 0; top: .2mm; font: 600 8.5pt var(--mono); color: var(--accent); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .k { color: var(--accent); }
+  .muted { color: var(--muted); }
+  svg text { font-family: var(--sans); }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="bar"></div>
+  <div class="kicker">MANUEL TECHNIQUE · VERSION {{VERSION}}</div>
+  <h1>Plateforme d’automatisation<br>des tests<br><span>Playwright + TypeScript</span></h1>
+  <p class="sub">Le harnais <code>@qa/core</code>, le projet de test <code>practiceqa</code>, la manière d’écrire un test,
+    de l’exécuter sur Edge, Chromium, Firefox et Safari en navigation privée, de le livrer en CI et de tenir les
+    versions à jour.</p>
+  <div class="layers">
+    <div class="dash"><b>01</b><span>Conception assistée par l’IA</span><i>Copilot · MCP</i></div>
+    <div><b>02</b><span>Projet de test</span><i>projects/practiceqa</i></div>
+    <div class="dark"><b>03</b><span>Harnais générique</span><i>packages/core</i></div>
+    <div><b>04</b><span>Exécution parallèle, navigation privée</span><i>Edge en priorité</i></div>
+    <div><b>05</b><span>Intégration continue</span><i>GitHub · GitLab · Jenkins · Azure</i></div>
+    <div><b>06</b><span>Rapport et preuves</span><i>Allure 3</i></div>
+  </div>
+  <div class="meta"><span>Dépôt : qa-automation-platform</span><span>{{DATE}}</span></div>
+</section>
+
+<section class="toc">
+  <h2>Sommaire</h2>
+  <ul id="toc-list"></ul>
+</section>
+
+<main>
+<!-- CHAPITRES -->
+</main>
+</body>
+</html>

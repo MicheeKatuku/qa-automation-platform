@@ -1,0 +1,110 @@
+<section class="chapter">
+<h1><span class="n">CHAPITRE 07</span>Exécuter, lire le rapport, prouver</h1>
+<p class="chapo">Une campagne verte ne prouve pas grand-chose à elle seule. Ce chapitre décrit comment lancer
+  exactement ce que l’on veut, comment lire un résultat sans relancer le test, puis les trois garde-fous qui
+  donnent du poids à un rapport vert : le seuil de qualité, la sentinelle et la traçabilité.</p>
+
+<h2>Lancer ce que l’on veut, et seulement cela</h2>
+<table>
+  <thead><tr><th style="width:44%">Commande (à la racine)</th><th>Effet</th></tr></thead>
+  <tbody>
+    <tr><td><code>npm test</code></td><td>compile le harnais, puis tous les projets : Web (navigateurs de <code>BROWSERS</code>), API, hybride</td></tr>
+    <tr><td><code>npm run test:web</code> · <code>test:api</code> · <code>test:hybrid</code></td><td>une couche seulement (le harnais doit déjà être compilé)</td></tr>
+    <tr><td><code>npm run test:smoke</code></td><td>les cas <code>@smoke</code> de toutes les couches</td></tr>
+    <tr><td><code>npm test -- --grep TC-LOGIN-003</code></td><td>un cas ; <code>--grep SC-API-ORDERS</code> un scénario ; <code>--grep @negative</code> une étiquette</td></tr>
+    <tr><td><code>npm test -- --project=web-firefox</code></td><td>un projet Playwright (il doit figurer dans <code>BROWSERS</code>)</td></tr>
+    <tr><td><code>BROWSERS=edge,chromium,firefox,safari npm run test:web</code></td><td>les quatre navigateurs, Edge en premier</td></tr>
+    <tr><td><code>npm run test:ui -w @qa/practiceqa</code></td><td>mode interactif de Playwright, pour mettre au point</td></tr>
+    <tr><td><code>HEADLESS=false WORKERS=1 npm test -- --grep TC-…</code></td><td>voir le navigateur, un test à la fois</td></tr>
+    <tr><td><code>npm run test:demo-failure</code></td><td>exécute le cas de démonstration qui échoue volontairement, pour voir un échec dans le rapport</td></tr>
+  </tbody>
+</table>
+<div class="tip"><span class="t">PRATIQUE</span>
+  <p>Seul <code>npm test</code> recompile le harnais avant de s’exécuter (script <code>pretest</code>). Après une
+    modification de <code>packages/core</code>, lancer <code>npm run build</code> avant <code>test:web</code>,
+    <code>test:api</code> ou <code>test:hybrid</code>, sinon ces commandes utilisent l’ancien <code>dist/</code>.</p>
+</div>
+
+<h2>Lire un résultat sans relancer le test</h2>
+<pre><code>npm run report          <span class="c"># génère projects/practiceqa/allure-report (Allure 3, en français)</span>
+npm run report:open     <span class="c"># l’ouvre dans le navigateur</span>
+npm run report:html -w @qa/practiceqa    <span class="c"># rapport natif de Playwright, plus technique</span></code></pre>
+<p>Le rapport s’adresse à trois lecteurs. Le responsable de recette y cherche une <strong>vue d’ensemble</strong> :
+  l’arbre <em>epic → feature → story</em>, construit à partir du bloc <code>scenario</code> des datapools, et les
+  gravités. Le développeur y cherche à <strong>comprendre un échec</strong> : l’étape fautive, sa capture pleine page,
+  la trace Playwright, la requête et la réponse API. L’auditeur y cherche une <strong>preuve</strong> : quelles
+  données, quel environnement, quel résultat.</p>
+<figure>
+  <img src="../images/allure-failed-step.png" alt="Cas en échec dans Allure" style="width:100%;border:1px solid #D9D4C8">
+  <figcaption>Figure 7.1 — Un cas en échec : message d’erreur, étape fautive dépliée, capture « ÉCHEC », paramètres masqués.</figcaption>
+</figure>
+<table>
+  <thead><tr><th style="width:26%">Besoin</th><th style="width:44%">Ce qu’Allure affiche</th><th>D’où cela vient</th></tr></thead>
+  <tbody>
+    <tr><td>Vue par fonctionnalité</td><td>arbre <em>epic → feature → story</em></td><td>bloc <code>scenario</code> du datapool</td></tr>
+    <tr><td>Priorisation</td><td>gravité, étiquettes <code>@smoke</code>, <code>@negative</code></td><td><code>severity</code>, <code>tags</code></td></tr>
+    <tr><td>Traçabilité</td><td>ID dans le titre, étiquette <code>specification</code>, lien de ticket</td><td>datapool</td></tr>
+    <tr><td>Données du cas</td><td>onglet Paramètres, secrets masqués <code>••••••</code></td><td>fixture <code>caseMetadata</code></td></tr>
+    <tr><td>Déroulé</td><td>étapes <em>Étant donné / Quand / Alors</em>, sous-étapes des Page Objects</td><td><code>StepRunner</code>, <code>@step</code></td></tr>
+    <tr><td>Preuve visuelle</td><td>capture après chaque étape, pleine page à l’échec</td><td><code>EvidenceCollector</code></td></tr>
+    <tr><td>Preuve technique</td><td>requêtes et réponses API, trace, vidéo</td><td><code>ApiClient</code>, Playwright</td></tr>
+    <tr><td>Tendance</td><td>20 dernières campagnes, tests instables</td><td><code>allure-history/history.jsonl</code></td></tr>
+  </tbody>
+</table>
+<p>Les pièces jointes sont numérotées dans l’ordre d’exécution. On lit un parcours en faisant défiler les captures
+  <code>01</code>, <code>02</code>, <code>03</code>… jusqu’à la capture <code>ÉCHEC</code>, qui montre la page entière au
+  moment précis de l’erreur. Les réglages <code>STEP_SCREENSHOTS</code>, <code>STEP_SCREENSHOT_FULL_PAGE</code>,
+  <code>VIDEO</code> et <code>TRACE</code> (annexe A) ajustent le volume de preuves ; on les réduit pour une campagne
+  très longue, jamais au point de perdre la capture d’échec.</p>
+<p>Chaque projet Playwright a son propre historique : <code>web-edge</code> et <code>web-firefox</code> sont deux
+  séries distinctes pour un même cas, ce qui permet de voir qu’un cas n’est instable que sur un navigateur. Pour
+  un agent IA, la commande <code>npx allure agent inspect ./allure-results</code> produit une synthèse lisible par
+  un modèle de langage : c’est le point d’entrée recommandé de l’agent réparateur.</p>
+
+<h2>Garde-fou n° 1 : le seuil de qualité</h2>
+<pre><code>npx allure quality-gate ./allure-results --max-failures 0 --min-tests-count 63</code></pre>
+<p>Le second critère est le plus précieux. Une campagne <strong>vide</strong> est verte : aucun test n’a échoué,
+  puisqu’aucun n’a tourné. Un filtre <code>--grep</code> mal saisi, un shard mal configuré ou un fichier exclu par
+  mégarde suffisent à produire ce faux succès. Exiger un nombre minimal de tests le transforme en échec visible.
+  La valeur, 63 pour une campagne Edge, se règle par <code>MIN_TESTS</code> (ou <code>ALLURE_MIN_TESTS</code> sur
+  GitHub) et tombe à 1 quand un filtre est demandé explicitement.</p>
+<div class="note"><span class="t">ATTENTION</span>
+  <p>Ajouter ou retirer des cas change le nombre de tests attendus. Il faut alors mettre à jour la valeur par défaut
+    dans les quatre pipelines (chapitre 9), sinon le seuil laisse passer une campagne amputée, ou bloque une campagne
+    complète.</p>
+</div>
+
+<h2>Garde-fou n° 2 : la sentinelle, ou tester les tests</h2>
+<p>Un rapport vert ne dit rien de la <strong>capacité de détection</strong> de la suite. La Practice API embarquée
+  contient huit anomalies activables. <code>npm run test:sentinel</code> exécute la suite API contre le serveur
+  défectueux et exige que chaque anomalie soit attrapée par le cas prévu, et que tous les autres cas restent verts.</p>
+<table>
+  <thead><tr><th style="width:44%">Anomalie du mode <code>buggy</code></th><th>Cas qui doit échouer</th></tr></thead>
+  <tbody>
+    <tr><td>B1 · statut de création erroné</td><td><code>TC-API-ADM-001</code></td></tr>
+    <tr><td>B2 · prix invalides acceptés</td><td><code>TC-API-ADM-004</code>, <code>TC-API-ADM-005</code></td></tr>
+    <tr><td>B3 · la pagination répète un produit</td><td><code>TC-API-PRD-007</code></td></tr>
+    <tr><td>B4 · une liste expose des données sensibles</td><td><code>TC-API-ACC-001</code></td></tr>
+    <tr><td>B5 · un client voit les commandes des autres</td><td><code>TC-API-ACC-005</code></td></tr>
+    <tr><td>B6 · total de commande faux</td><td><code>TC-API-ORD-001</code></td></tr>
+    <tr><td>B7 · jeton expiré accepté</td><td><em>non couverte</em></td></tr>
+    <tr><td>B8 · tri décroissant inopérant</td><td><code>TC-API-PRD-003</code></td></tr>
+  </tbody>
+</table>
+<p>Si quelqu’un affaiblit une assertion ou rend un contrat permissif, la suite normale reste verte, mais la
+  sentinelle échoue en nommant l’anomalie qui n’est plus détectée. C’est une forme légère de test de mutation,
+  ciblée sur les défauts qui comptent. La sortie attendue est
+  <code>✓ Sentinelle : 7 anomalies détectées par 8 cas, 30 autres cas verts.</code></p>
+<div class="tip"><span class="t">PISTE</span>
+  <p>B7 n’est pas couverte, mais le serveur accepte une option <code>--token-ttl=&lt;secondes&gt;</code>. Un serveur
+    dédié démarré avec une durée de vie très courte permettrait d’écrire le cas manquant ; l’observation de
+    <code>scenarios/api/auth.scenario.md</code> qui affirme le contraire est à corriger à cette occasion.</p>
+</div>
+
+<h2>Garde-fou n° 3 : la traçabilité</h2>
+<p><code>npm run check:traceability</code> parcourt les datapools et vérifie, pour chacun, que la spécification
+  déclarée existe et qu’elle cite le scénario et chacun de ses cas. Sortie attendue :
+  <code>✓ Traçabilité : 12 scénarios et 64 cas reliés à leur spécification Gherkin.</code> Le contrôle fait partie de
+  <code>npm run ci:verify</code> : un cas ajouté au datapool sans être décrit dans la spécification bloque la pull
+  request. La matrice complète exigence → fichiers → preuves se trouve dans <code>docs/tracabilite.md</code>.</p>
+</section>

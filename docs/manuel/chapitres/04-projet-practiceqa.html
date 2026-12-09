@@ -1,0 +1,130 @@
+<section class="chapter">
+<h1><span class="n">CHAPITRE 04</span>Le projet practiceqa</h1>
+<p class="chapo">Le projet <code>@qa/practiceqa</code> est tout ce que le harnais ne sait pas : l’adresse du site,
+  ses pages, son API, ses comptes, ses données. Il n’invente aucun mécanisme ; il déclare, il assemble, et il
+  vérifie. Ce chapitre en dresse l’inventaire, dans l’ordre où un test le traverse.</p>
+
+<h2>Arborescence</h2>
+<pre><code>projects/practiceqa/
+├── playwright.config.ts      <span class="c">projets Playwright, reporters, délais, navigateurs</span>
+├── allurerc.mjs              <span class="c">rapport Allure 3 : français, epic → feature → story, 20 campagnes d’historique</span>
+├── scenarios/{web,api,hybrid}/*.scenario.md   <span class="c">9 spécifications Gherkin</span>
+├── datapool/{web,api,hybrid}/*.datapool.json  <span class="c">12 scénarios, 64 cas</span> · datapool/files/avatar.png
+├── src/
+│   ├── config/env.ts         <span class="c">variables du projet (defineEnv)</span>
+│   ├── datapool/             <span class="c">schemas.ts : forme des cas · index.ts : loadDatapool, datapoolFile</span>
+│   ├── pages/                <span class="c">SitePage + 4 Page Objects</span>
+│   ├── api/                  <span class="c">PracticeApi, contrats Zod, fonctions d’attente</span>
+│   ├── fixtures/index.ts     <span class="c">test et expect du projet</span>
+│   └── support/              <span class="c">comptes, globalSetup, serveur d’API par worker</span>
+├── tests/{web,api,hybrid}/   <span class="c">specs</span> · tests/agents/seed.spec.ts
+├── scripts/                  <span class="c">sentinelle, traçabilité, installation des navigateurs</span>
+└── tools/practiceqa-api/     <span class="c">Practice REST API embarquée (v1.0.1, empreinte SHA-256 vérifiée)</span></code></pre>
+
+<h2>La configuration Playwright</h2>
+<table>
+  <thead><tr><th style="width:28%">Réglage</th><th style="width:34%">Valeur</th><th>Pourquoi</th></tr></thead>
+  <tbody>
+    <tr><td><code>fullyParallel</code></td><td><code>true</code></td><td>tous les cas sont indépendants, même dans un fichier</td></tr>
+    <tr><td><code>workers</code></td><td><code>WORKERS</code>, sinon 50 % des cœurs en CI, sinon max(2, cœurs/2)</td><td>parallélisme réglable sans toucher au code</td></tr>
+    <tr><td><code>retries</code></td><td><code>RETRIES</code>, sinon 1 en CI, 0 en local</td><td>une seule relance, et le test relancé est signalé « instable »</td></tr>
+    <tr><td><code>maxFailures</code></td><td><code>0</code></td><td>la campagne n’est jamais interrompue</td></tr>
+    <tr><td><code>forbidOnly</code></td><td>vrai en CI</td><td>un <code>test.only</code> oublié fait échouer la CI</td></tr>
+    <tr><td><code>timeout</code> / <code>expect</code></td><td>60 s / 10 s</td><td>actions 15 s, navigation 30 s</td></tr>
+    <tr><td><code>testIdAttribute</code></td><td><code>data-testid</code></td><td>les locators <code>getByTestId</code> d’abord</td></tr>
+    <tr><td><code>locale</code> / <code>timezoneId</code></td><td><code>en-US</code> / <code>Europe/Paris</code></td><td>dates et formats stables, quel que soit l’agent CI</td></tr>
+    <tr><td><code>trace</code>, <code>video</code>, <code>screenshot</code></td><td>conservées à l’échec ; capture pleine page à l’échec</td><td>preuves sans alourdir les campagnes vertes</td></tr>
+    <tr><td><code>grepInvert</code></td><td><code>@demo-failure</code> sauf <code>DEMO_FAILURES=1</code></td><td>le cas de démonstration d’échec n’entre jamais dans une campagne normale</td></tr>
+    <tr><td>reporters</td><td><code>list</code>/<code>dot</code>, Allure, HTML, JUnit, <code>blob</code> en CI</td><td>lecture humaine, recette, plateformes CI, fusion des shards</td></tr>
+  </tbody>
+</table>
+<p>Le <code>globalSetup</code> vide <code>allure-results</code> au début de chaque campagne, sauf si
+  <code>KEEP_ALLURE_RESULTS=true</code> : sans cela, le rapport mêlerait d’anciennes exécutions. L’historique,
+  lui, vit à part (<code>allure-history/history.jsonl</code>) et survit au nettoyage. Les informations
+  d’environnement publiées dans Allure (navigateurs, navigateur de référence, navigation privée, version de
+  Node, système) permettent de savoir, des semaines plus tard, dans quelles conditions un rapport a été produit.</p>
+
+<h2>Les fixtures du projet</h2>
+<p><code>src/fixtures/index.ts</code> étend le <code>test</code> du harnais et réexporte son <code>expect</code>.
+  C’est le seul endroit d’où une spec importe <code>test</code> et <code>expect</code>, jamais directement de
+  <code>@playwright/test</code> : sinon, les fixtures du projet seraient invisibles.</p>
+<table>
+  <thead><tr><th style="width:22%">Fixture</th><th style="width:12%">Portée</th><th>Comportement</th></tr></thead>
+  <tbody>
+    <tr><td><code>context</code></td><td>test</td><td>surcharge : si <code>PQA_KEY</code> est défini, ajoute <code>x-pqa-key</code> aux seules requêtes vers le site</td></tr>
+    <tr><td><code>loginPage</code>, <code>practiceFormPage</code>, <code>webTablesPage</code></td><td>test</td><td>Page Objects construits sur la <code>page</code> du test</td></tr>
+    <tr><td><code>apiConsolePage</code></td><td>test</td><td>sur un moteur Chromium (Edge, Chromium), accorde d’abord la permission <code>local-network-access</code> à l’origine du site</td></tr>
+    <tr><td><code>practiceApiServer</code></td><td><strong>worker</strong></td><td>démarre la Practice API sur un port libre (ou se branche sur <code>PRACTICE_API_URL</code>) ; arrêtée en fin de worker</td></tr>
+    <tr><td><code>practiceApi</code></td><td>test</td><td>client anonyme ; réinitialise le serveur avant chaque test quand il est isolé</td></tr>
+    <tr><td><code>actAs(acteur)</code></td><td>test</td><td><code>anonymous</code>, <code>invalid-token</code>, ou compte <code>admin</code>, <code>ravi</code>, <code>meera</code> authentifié</td></tr>
+  </tbody>
+</table>
+
+<h2>Les Page Objects</h2>
+<p>Les quatre pages étendent <code>SitePage</code>, elle-même dérivée de <code>BasePage</code>. Cette classe
+  intermédiaire existe pour une raison précise, découverte en CI : le site est une application Next.js, et un
+  clic envoyé avant la fin de l’hydratation déclenche la soumission native du formulaire. La page se recharge alors
+  sur <code>/elements/login-form?</code> et le test échoue de façon aléatoire. <code>waitUntilInteractive()</code>
+  attend l’élément <code>next-route-announcer</code>, que Next.js n’insère qu’une fois l’application montée côté
+  client : un signal observable, sans attente fixe.</p>
+<table>
+  <thead><tr><th style="width:20%">Classe</th><th style="width:21%">Chemin</th><th>Actions (sous-étapes <code>@step</code>)</th></tr></thead>
+  <tbody>
+    <tr><td><code>LoginFormPage</code></td><td><code>/elements/login-form</code></td><td><code>fillCredentials(entrée)</code>, <code>submit()</code>, <code>login(entrée)</code> ; messages de succès, d’erreur, compteur de tentatives</td></tr>
+    <tr><td><code>PracticeFormPage</code></td><td><code>/forms/practice-form</code></td><td><code>fill(étudiant)</code>, <code>addSubject(matière)</code>, <code>selectStateAndCity(état, ville)</code>, <code>submit()</code>, <code>summaryValue(libellé)</code>, <code>isInvalid(champ)</code></td></tr>
+    <tr><td><code>WebTablesPage</code></td><td><code>/elements/web-tables</code></td><td><code>selectUser(…textes)</code>, <code>selectAll()</code>, <code>sortBy(colonne, clics)</code>, <code>visibleOrderIds()</code></td></tr>
+    <tr><td><code>ApiConsolePage</code></td><td><code>/api-practice</code></td><td><code>connect(port)</code>, <code>loginAs(utilisateur)</code>, <code>send({ method, path, body })</code>, <code>responseJson()</code></td></tr>
+  </tbody>
+</table>
+
+<h2>La couche API</h2>
+<p><code>PracticeApi</code> (<code>src/api/practice-api.ts</code>) décrit l’API sans rien vérifier :
+  <code>login</code>, <code>signIn</code> (connexion puis client authentifié), <code>me</code>,
+  <code>listProducts</code>, <code>getProduct</code>, <code>createProduct</code>, <code>listUsers</code>,
+  <code>placeOrder(lignes, cléIdempotence?)</code>, <code>getOrder</code>, <code>listOrders</code>, et
+  <code>raw(méthode, chemin)</code> pour les matrices de droits. <code>src/api/schemas.ts</code> définit les
+  contrats Zod stricts des réponses (utilisateur, jeton, produit, page de produits, commande, erreur) : un champ
+  inattendu, par exemple un hachage de mot de passe exposé, fait échouer <code>toMatchSchema</code>. Les fonctions
+  de <code>src/api/expectations.ts</code> (<code>expectApiError</code>, <code>expectProductPage</code>,
+  <code>expectDistinctAcrossPages</code>) regroupent des vérifications récurrentes ; ESLint les reconnaît comme
+  des assertions.</p>
+<h3>La Practice API embarquée</h3>
+<p>Le serveur (<code>tools/practiceqa-api/practiceqa-api.mjs</code>, version 1.0.1, sans dépendance) est un fichier
+  tiers, téléchargé depuis la page officielle du site. Avant chaque démarrage, son empreinte SHA-256 est comparée
+  à la constante <code>PRACTICE_API_SHA256</code> de <code>src/support/practice-api-server.ts</code> : un fichier
+  modifié, même d’un octet, refuse de démarrer. Chaque worker en lance une instance sur un port libre (trois
+  tentatives), en mode <code>clean</code> ou <code>buggy</code>. Le mode <code>buggy</code> active huit anomalies
+  connues, que la sentinelle utilise (chapitre 7).</p>
+
+<h2>Les données : douze scénarios, soixante-quatre cas</h2>
+<table>
+  <thead><tr><th>Scénario</th><th>Couche</th><th>Cas</th><th>Ce qui est éprouvé</th></tr></thead>
+  <tbody>
+    <tr><td><code>SC-WEB-LOGIN</code></td><td>web</td><td>6</td><td>connexion acceptée, refusée, saisie incomplète ; dont un cas de démonstration d’échec exclu par défaut</td></tr>
+    <tr><td><code>SC-WEB-PRACTICE-FORM</code></td><td>web</td><td>3</td><td>formulaire complet, téléversement, validation HTML5 de l’e-mail</td></tr>
+    <tr><td><code>SC-WEB-TABLE-SELECT</code></td><td>web</td><td>3</td><td>sélection d’une ligne par le contenu d’autres cellules</td></tr>
+    <tr><td><code>SC-WEB-TABLE-SORT</code></td><td>web</td><td>5</td><td>tri paginé : identifiants naturels, montants, dates</td></tr>
+    <tr><td><code>SC-WEB-PRIVATE</code></td><td>web</td><td>5</td><td>aucune trace entre fenêtres privées (chapitre 6)</td></tr>
+    <tr><td><code>SC-API-AUTH</code></td><td>api</td><td>8</td><td>jetons, corps mal formés, rôles</td></tr>
+    <tr><td><code>SC-API-PRODUCTS-SEARCH</code></td><td>api</td><td>9</td><td>recherche, filtres, tri, pagination sans doublon</td></tr>
+    <tr><td><code>SC-API-PRODUCTS-ADMIN</code></td><td>api</td><td>7</td><td>création, validation des prix, droits</td></tr>
+    <tr><td><code>SC-API-ACCESS</code></td><td>api</td><td>7</td><td>contrôle d’accès, BOLA, exposition de données</td></tr>
+    <tr><td><code>SC-API-ORDERS</code></td><td>api</td><td>7</td><td>totaux, idempotence, refus</td></tr>
+    <tr><td><code>SC-HYB-PRODUCT</code></td><td>hybrid</td><td>2</td><td>produit créé par l’API, retrouvé depuis la console Web</td></tr>
+    <tr><td><code>SC-HYB-ORDER</code></td><td>hybrid</td><td>2</td><td>commande passée dans la console, contrôlée par l’API</td></tr>
+  </tbody>
+</table>
+<p>Soixante-quatre cas moins le cas de démonstration donnent les 63 tests d’une campagne Edge : 21 Web, 38 API,
+  4 hybrides. Chaque scénario renvoie à sa spécification Gherkin (<code>scenario.specification</code>) et le script
+  de traçabilité vérifie que cette spécification cite le scénario et <em>chacun</em> de ses cas.</p>
+
+<h2>Les scripts du projet</h2>
+<table>
+  <thead><tr><th style="width:30%">Script</th><th>Rôle</th></tr></thead>
+  <tbody>
+    <tr><td><code>check-bug-detection.mjs</code><br><code>npm run test:sentinel</code></td><td>exécute la suite API contre le serveur <code>buggy</code> et exige que chaque anomalie soit détectée par le cas prévu, et par lui seul</td></tr>
+    <tr><td><code>check-traceability.mjs</code><br><code>npm run check:traceability</code></td><td>vérifie que chaque datapool pointe vers une spécification existante qui cite son scénario et tous ses cas</td></tr>
+    <tr><td><code>install-browsers.mjs</code><br><code>npm run browsers:install</code></td><td>installe les navigateurs de <code>BROWSERS</code> et le navigateur de référence (chapitre 6)</td></tr>
+  </tbody>
+</table>
+</section>

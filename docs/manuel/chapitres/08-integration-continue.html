@@ -1,0 +1,129 @@
+<section class="chapter">
+<h1><span class="n">CHAPITRE 08</span>Intégration continue sur quatre plateformes</h1>
+<p class="chapo">Quatre pipelines sont fournis : GitHub Actions, GitLab CI, Jenkins et Azure Pipelines. Ils suivent
+  la même architecture ; passer de l’un à l’autre change la syntaxe, jamais la logique de la campagne. Ce chapitre
+  décrit cette logique commune, puis les particularités de chaque plateforme et la mise en service.</p>
+
+<h2>Une architecture, quatre syntaxes</h2>
+<figure>
+<svg viewBox="0 0 700 200" width="100%" xmlns="http://www.w3.org/2000/svg" font-size="10.5">
+  <defs><marker id="a8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16181C"/></marker></defs>
+  <g font-family="JetBrains Mono, monospace" font-size="9" fill="#D9472B">
+    <text x="4" y="12">1 · VÉRIFIER</text><text x="196" y="12">2 · TESTER (4 SHARDS)</text><text x="408" y="12">3 · RAPPORTER (TOUJOURS)</text><text x="616" y="12">4 · PUBLIER</text>
+  </g>
+  <rect x="4" y="22" width="160" height="70" fill="#fff" stroke="#16181C"/>
+  <text x="14" y="40" font-weight="700">Qualité</text><text x="14" y="56" fill="#50545A" font-size="9.5">lint · format · types</text><text x="14" y="70" fill="#50545A" font-size="9.5">traçabilité</text><text x="14" y="84" fill="#50545A" font-size="9.5">npm audit (high)</text>
+  <rect x="4" y="104" width="160" height="70" fill="#16181C"/>
+  <text x="14" y="122" font-weight="700" fill="#F6F4EE">Sentinelle</text><text x="14" y="138" fill="#B9B3A6" font-size="9.5">API en mode buggy</text><text x="14" y="152" fill="#B9B3A6" font-size="9.5">7 anomalies attrapées ?</text><text x="14" y="166" fill="#B9B3A6" font-size="9.5">aucune page chargée</text>
+  <g stroke="#16181C" fill="#F3F0E9">
+    <rect x="196" y="22" width="180" height="34"/><rect x="196" y="62" width="180" height="34"/><rect x="196" y="102" width="180" height="34"/><rect x="196" y="142" width="180" height="34"/>
+  </g>
+  <text x="206" y="43">shard 1/4 · Edge privé · API</text><text x="206" y="83">shard 2/4</text><text x="206" y="123">shard 3/4</text><text x="206" y="163">shard 4/4</text>
+  <rect x="408" y="22" width="180" height="154" fill="#fff" stroke="#16181C"/>
+  <text x="418" y="42" font-weight="700">Fusion</text><text x="418" y="58" fill="#50545A" font-size="9.5">allure-results + blob</text>
+  <text x="418" y="84" font-weight="700">Rapports</text><text x="418" y="100" fill="#50545A" font-size="9.5">Allure (+ HTML Playwright)</text>
+  <text x="418" y="126" font-weight="700" fill="#D9472B">Seuil de qualité</text><text x="418" y="142" fill="#50545A" font-size="9.5">0 échec</text><text x="418" y="156" fill="#50545A" font-size="9.5">≥ 63 tests (1 si filtre)</text>
+  <rect x="616" y="70" width="80" height="58" fill="#fff" stroke="#16181C" stroke-dasharray="4 3"/>
+  <text x="624" y="92" font-weight="700">Pages</text><text x="624" y="108" fill="#50545A" font-size="9.5">sur option</text>
+  <g stroke="#16181C" fill="none" marker-end="url(#a8)">
+    <path d="M164,57 L194,39"/><path d="M164,57 L194,79"/><path d="M164,57 L194,119"/><path d="M164,57 L194,159"/>
+    <path d="M376,39 L406,60"/><path d="M376,79 L406,85"/><path d="M376,119 L406,110"/><path d="M376,159 L406,135"/>
+    <path d="M588,99 L614,99"/>
+  </g>
+</svg>
+<figcaption>Figure 8.1 — La qualité conditionne les tests ; la sentinelle tourne en parallèle ; le rapport s’exécute même si un shard échoue.</figcaption>
+</figure>
+<p><strong>Échec isolé, campagne complète.</strong> Un shard rouge n’annule ni les autres shards ni le rapport :
+  <code>fail-fast: false</code> sur GitHub, <code>when: always</code> sur GitLab, <code>catchError</code> qui marque le
+  build <code>UNSTABLE</code> sur Jenkins, <code>succeededOrFailed()</code> sur Azure. C’est, à l’échelle du pipeline, le
+  principe déjà appliqué aux cas : un échec n’empêche pas l’exécution du suivant.</p>
+<p><strong>Un rapport consolidé, pas quatre.</strong> Chaque shard dépose ses <code>allure-results</code> (fichiers
+  à noms uniques, donc fusionnables par simple copie) et, sur GitHub et GitLab, un rapport <em>blob</em> Playwright.
+  Le job de rapport fusionne le tout et produit un seul rapport Allure (et, sur ces deux plateformes, un seul rapport
+  HTML Playwright).</p>
+
+<table>
+  <thead><tr><th style="width:16%"></th><th>GitHub Actions</th><th>GitLab CI</th><th>Jenkins</th><th>Azure Pipelines</th></tr></thead>
+  <tbody>
+    <tr><td>Fichier</td><td><code>.github/workflows/e2e.yml</code></td><td><code>.gitlab-ci.yml</code></td><td><code>Jenkinsfile</code></td><td><code>azure-pipelines.yml</code></td></tr>
+    <tr><td>Exécution</td><td>conteneur Playwright</td><td>image Playwright</td><td>image dérivée avec Edge</td><td>VM <code>ubuntu-latest</code></td></tr>
+    <tr><td>Edge</td><td><code>browsers:install</code></td><td><code>browsers:install</code></td><td>déjà dans l’image</td><td><code>browsers:install -- --with-deps</code></td></tr>
+    <tr><td>Shards</td><td><code>matrix.shard</code></td><td><code>parallel: 4</code></td><td><code>matrix</code>, axe <code>SHARD</code></td><td><code>strategy.parallel: 4</code></td></tr>
+    <tr><td>Fusion</td><td>artefacts <code>merge-multiple</code></td><td>artefacts des jobs</td><td><code>stash</code> / <code>unstash</code></td><td>artefacts de pipeline</td></tr>
+    <tr><td>JUnit</td><td>dans Allure</td><td><code>reports:junit</code></td><td>étape <code>junit</code></td><td><code>PublishTestResults@2</code></td></tr>
+    <tr><td>Historique Allure</td><td><code>actions/cache</code></td><td>cache par branche</td><td>à brancher</td><td>à brancher</td></tr>
+    <tr><td>Publication</td><td>GitHub Pages, sur option</td><td>GitLab Pages, sur option</td><td>HTML Publisher</td><td>artefact <code>allure-report</code></td></tr>
+    <tr><td>Nuit</td><td>lun.–ven. 02:17 UTC, 4 navigateurs</td><td>planification à créer</td><td><code>H 2 * * 1-5</code>, Edge seul</td><td>lun.–ven. 02:17 UTC, 4 navigateurs</td></tr>
+  </tbody>
+</table>
+
+<h2>Edge en CI : une installation, ou une image</h2>
+<p>Microsoft Edge n’est pas dans l’image officielle de Playwright : c’est un navigateur de marque, distribué par le
+  dépôt apt de Microsoft. GitHub, GitLab et Azure appellent donc <code>npm run browsers:install</code> à chaque
+  exécution ; comptez une trentaine de secondes pour Edge. Jenkins fait autrement, car ses conteneurs tournent sans
+  droits root et ne peuvent pas lancer <code>apt</code> : il construit une fois l’image
+  <code>ci/playwright-edge.Dockerfile</code>, qui ajoute Edge à l’image officielle, puis la garde en cache.</p>
+<pre><code><span class="c"># ci/playwright-edge.Dockerfile</span>
+FROM mcr.microsoft.com/playwright:v1.65.2-noble
+RUN npx --yes playwright@1.65.2 install msedge &amp;&amp; rm -rf /root/.npm</code></pre>
+
+<h2>Quand chaque campagne s’exécute</h2>
+<table>
+  <thead><tr><th style="width:24%">Événement</th><th style="width:28%">Navigateurs</th><th>Tests attendus</th></tr></thead>
+  <tbody>
+    <tr><td>push, pull request</td><td>Edge</td><td>63 (21 Web + 38 API + 4 hybrides)</td></tr>
+    <tr><td>campagne de nuit (GitHub, Azure)</td><td>Edge, Chromium, Firefox, Safari</td><td>126 (21 × 4 + 38 + 4)</td></tr>
+    <tr><td>lancement manuel</td><td>paramètre <code>browsers</code> / <code>BROWSERS</code></td><td>selon la liste et le filtre <code>grep</code></td></tr>
+  </tbody>
+</table>
+<p>La configuration a été validée de bout en bout sur GitHub Actions, en lançant manuellement le workflow avec les
+  quatre navigateurs : 126 tests répartis en quatre shards (32, 32, 31, 31), 125 verts du premier coup et un vert à la
+  relance, à cause d’une connexion réinitialisée par le site public. Le rapport classe ce cas « instable » : c’est
+  exactement le rôle d’une relance unique, signalée, plutôt que de relances silencieuses.</p>
+
+<h2>Paramètres d’une exécution</h2>
+<table>
+  <thead><tr><th style="width:30%">Paramètre</th><th style="width:30%">Défaut</th><th>Rôle</th></tr></thead>
+  <tbody>
+    <tr><td><code>BROWSERS</code></td><td><code>edge</code> ; nuit : les quatre</td><td>projets Web générés, Edge toujours en premier</td></tr>
+    <tr><td><code>GREP</code></td><td>vide</td><td>filtre : <code>@smoke</code>, <code>TC-LOGIN-003</code>, <code>SC-API-ORDERS</code>…</td></tr>
+    <tr><td><code>MIN_TESTS</code> / <code>ALLURE_MIN_TESTS</code></td><td><code>63</code></td><td>seuil minimal de tests (1 si un filtre est donné)</td></tr>
+    <tr><td><code>WORKERS</code></td><td>50 % des cœurs</td><td>parallélisme dans un shard</td></tr>
+    <tr><td><code>PUBLISH_REPORT_TO_PAGES</code></td><td>non défini</td><td>publie le rapport depuis la branche principale</td></tr>
+  </tbody>
+</table>
+
+<h2>Secrets et sécurité</h2>
+<p>Aucun secret n’est obligatoire pour la campagne : les mots de passe de démonstration ont des valeurs par défaut,
+  et la clé <code>PQA_KEY</code> ne sert qu’aux agents IA. Les secrets facultatifs (<code>PQA_KEY</code>,
+  <code>PQA_STUDENT_PASSWORD</code>, <code>PRACTICE_API_*_PASSWORD</code>) se déclarent dans le coffre de chaque
+  plateforme : <em>Secrets</em> GitHub, variables <em>Masked + Protected</em> GitLab, <em>Credentials</em> Jenkins, groupe de
+  variables Azure. Un secret absent arrive sous forme de chaîne vide ou de macro <code>$(NOM)</code> ; le harnais
+  traite les deux comme « non défini ».</p>
+<ul>
+  <li><strong>Aucune entrée utilisateur interpolée dans un script.</strong> Le filtre du lancement manuel passe par une
+    variable d’environnement (<code>${GREP:+--grep "$GREP"}</code>). Écrire <code>${{ inputs.grep }}</code> directement
+    dans la commande ouvrirait une injection de commande.</li>
+  <li><strong>Permissions minimales.</strong> Sur GitHub, <code>contents: read</code> pour tout le workflow ; seul le job de
+    publication reçoit <code>pages: write</code> et <code>id-token: write</code>.</li>
+  <li><strong>Publication désactivée par défaut.</strong> Un site GitHub Pages ou GitLab Pages peut être public même si le
+    dépôt est privé. Le rapport contient des captures et des réponses d’API : on n’active
+    <code>PUBLISH_REPORT_TO_PAGES</code> qu’après avoir vérifié la visibilité du site.</li>
+</ul>
+
+<h2>Mettre en service</h2>
+<table>
+  <thead><tr><th style="width:16%">Plateforme</th><th>Ce qu’il faut faire</th></tr></thead>
+  <tbody>
+    <tr><td>GitHub</td><td>rien pour les pull requests et <code>main</code>. Facultatif : secret <code>PQA_KEY</code>, variable <code>PUBLISH_REPORT_TO_PAGES=true</code> et source Pages « GitHub Actions ».</td></tr>
+    <tr><td>GitLab</td><td>rien pour les merge requests. Pour la nuit : <em>Build → Pipeline schedules</em>, variable <code>BROWSERS=edge,chromium,firefox,safari</code>.</td></tr>
+    <tr><td>Jenkins</td><td>job <em>Pipeline</em> ou <em>Multibranch</em> sur le dépôt ; plugins Docker Pipeline, JUnit, HTML Publisher ; agents avec Docker. La nuit exécute Edge seul ; pour quatre navigateurs, un second job planifié qui fixe le paramètre <code>BROWSERS</code>.</td></tr>
+    <tr><td>Azure</td><td><em>New pipeline → Existing YAML file → azure-pipelines.yml</em> ; créer le groupe de variables <code>qa-secrets</code> et décommenter sa référence si des secrets sont utilisés.</td></tr>
+  </tbody>
+</table>
+<div class="note"><span class="t">À SAVOIR</span>
+  <p>Sur GitHub, le job de tests attend la qualité mais pas la sentinelle : les deux tournent en parallèle, et une
+    sentinelle rouge rend le workflow rouge sans retarder la campagne. Le rapport, lui, est déposé pour publication
+    même quand le seuil de qualité échoue : c’est voulu, puisqu’un rapport d’échec est celui qu’on a le plus besoin de lire.</p>
+</div>
+</section>

@@ -3,7 +3,8 @@
  * Installe les navigateurs demandés par BROWSERS (défaut : edge), et eux seuls.
  *
  * Une seule source de vérité : le catalogue de @qa/core (noms, alias, ordre de priorité, nom
- * d'installation). Les quatre pipelines CI appellent ce script au lieu de répéter la liste.
+ * d'installation). GitHub, GitLab et Azure appellent ce script au lieu de répéter la liste ; Jenkins,
+ * dont les conteneurs n'ont pas les droits root, utilise l'image ci/playwright-edge.Dockerfile.
  *
  *   node scripts/install-browsers.mjs               # navigateurs seuls (image Docker Playwright, poste)
  *   node scripts/install-browsers.mjs --with-deps   # + dépendances système (agent Linux nu)

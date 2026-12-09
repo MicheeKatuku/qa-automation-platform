@@ -1,0 +1,73 @@
+<section class="chapter">
+<h1><span class="n">CHAPITRE 01</span>Lire ce manuel</h1>
+<p class="chapo">Le dépôt contient déjà une documentation en Markdown, découpée par sujet. Ce manuel la reprend
+  dans l’ordre où on en a besoin : comprendre l’architecture, connaître le harnais, écrire un test,
+  l’exécuter, le livrer en intégration continue, puis entretenir l’ensemble dans la durée.</p>
+
+<h2>Ce que fait la plateforme</h2>
+<p>La plateforme teste le site d’entraînement <em>PracticeQAAutomation</em> sur trois couches : l’interface
+  Web, l’API REST et des parcours hybrides qui traversent les deux. Elle repose sur Playwright et TypeScript,
+  dans un monorepo npm à deux espaces de travail. Le premier, <code>packages/core</code>, est un
+  <strong>harnais générique</strong> : étapes Gherkin, preuves, client HTTP, datapools, masquage des secrets,
+  configuration. Le second, <code>projects/practiceqa</code>, est le <strong>projet de test</strong> : il décrit
+  l’application, ses pages, ses données, ses cas.</p>
+<p>Cette séparation est le choix structurant du dépôt. Le harnais ne connaît ni URL, ni sélecteur, ni donnée
+  métier : il servirait tel quel à une seconde application. Le projet, lui, ne réécrit aucun mécanisme
+  technique : il déclare et il assemble.</p>
+
+<table>
+  <thead><tr><th>Indicateur</th><th>Valeur</th><th>Commentaire</th></tr></thead>
+  <tbody>
+    <tr><td>Scénarios / cas de test</td><td>12 / 64</td><td>un cas du datapool = un test Playwright</td></tr>
+    <tr><td>Tests par campagne Edge</td><td>63</td><td>21 Web + 38 API + 4 hybrides ; le cas des agents IA n’est pas compté</td></tr>
+    <tr><td>Tests sur quatre navigateurs</td><td>126</td><td>21 Web × 4 navigateurs + 38 API + 4 hybrides</td></tr>
+    <tr><td>Navigateurs</td><td>Edge, Chromium, Firefox, Safari (WebKit)</td><td>Edge en priorité, tous en navigation privée</td></tr>
+    <tr><td>Anomalies détectées par la sentinelle</td><td>7 sur 8</td><td>la huitième est documentée comme non couverte</td></tr>
+    <tr><td>Plateformes de CI</td><td>4</td><td>GitHub Actions, GitLab CI, Jenkins, Azure Pipelines</td></tr>
+  </tbody>
+</table>
+
+<h2>Trois lectures possibles</h2>
+<p>Personne ne lit un manuel technique d’une traite. Le tableau suivant propose un chemin selon le rôle ;
+  les chapitres 10 et 11 (dépannage, annexes) servent de référence à tous.</p>
+<table>
+  <thead><tr><th style="width:26%">Vous êtes…</th><th style="width:30%">Vous voulez…</th><th>Lisez</th></tr></thead>
+  <tbody>
+    <tr><td>Analyste QA</td><td>ajouter des cas, comprendre un rapport</td><td>2 (architecture), 5.1 à 5.3 (datapool et spécification), 7 (rapport)</td></tr>
+    <tr><td>Automaticien (SDET)</td><td>écrire un test Web, API ou hybride</td><td>2, 3 (harnais), 4 (projet), 5 en entier, 6 (navigateurs)</td></tr>
+    <tr><td>Mainteneur du framework</td><td>faire évoluer le harnais, monter de version</td><td>3, 6, 9 (versions), 10</td></tr>
+    <tr><td>Responsable CI / DevOps</td><td>brancher le pipeline, régler les seuils</td><td>7.4 (seuil), 8 (CI/CD), 9.3 (images Docker)</td></tr>
+  </tbody>
+</table>
+
+<h2>Prérequis et démarrage</h2>
+<p>Il faut Node.js 22.18 ou plus récent (la version 22 est fixée par <code>.nvmrc</code> ; le CLI d’Allure 3
+  l’exige et <code>.npmrc</code> refuse d’installer sur un Node plus ancien), npm, Git et, pour travailler
+  confortablement, VS Code. Docker n’est nécessaire que pour reproduire
+  localement un agent Jenkins. Cinq commandes suffisent pour une première campagne :</p>
+<pre><code>npm ci                          <span class="c"># dépendances exactes du package-lock.json</span>
+npm run browsers:install        <span class="c"># navigateurs de BROWSERS (Edge par défaut)</span>
+cp .env.example .env            <span class="c"># configuration locale, jamais commitée</span>
+npm test                        <span class="c"># compile le harnais puis lance Web, API et hybride</span>
+npm run report &amp;&amp; npm run report:open   <span class="c"># rapport Allure en français</span></code></pre>
+<p>Sous Windows, Edge est déjà installé : la deuxième commande ne fait alors que le constater. Sous Linux,
+  elle l’installe depuis le dépôt de Microsoft et demande les droits administrateur.</p>
+
+<h2>Conventions de ce manuel</h2>
+<ul>
+  <li><code>chemin/fichier.ts</code> désigne un fichier du dépôt, toujours relatif à sa racine ;
+    <code>npm run …</code> se lance à la racine, sauf mention d’un espace de travail (<code>-w @qa/practiceqa</code>).</li>
+  <li>Les identifiants <code>SC-…</code> désignent des scénarios, <code>TC-…</code> des cas de test. Ils sont
+    stables : on les retrouve dans le datapool, la spécification Gherkin, le titre du test et le rapport.</li>
+  <li>Les encadrés <strong>« Attention »</strong> signalent une erreur fréquente ou coûteuse ; les encadrés
+    <strong>« Pratique »</strong> donnent un raccourci utile au quotidien.</li>
+  <li>Le texte est en français, comme le code métier du dépôt (étapes, messages d’erreur, rapports). Les
+    noms d’API de Playwright et de TypeScript restent dans leur langue d’origine.</li>
+</ul>
+<div class="note"><span class="t">ATTENTION</span>
+  <p>Le site testé est public et partagé. Les agents IA doivent s’y présenter avec une clé
+    <code>x-pqa-key</code> (variable <code>PQA_KEY</code>) et l’offre gratuite plafonne à 500 chargements de
+    page par jour. La campagne est conçue pour être sobre : aucun test de charge, aucun verrouillage de compte
+    provoqué volontairement, et les règles métier sont éprouvées contre l’API locale plutôt que par l’interface.</p>
+</div>
+</section>

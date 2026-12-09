@@ -8,3 +8,5 @@ package-lock.json
 **/reports
 **/tools
 *.png
+# Gabarit et chapitres du manuel : mise en page typographique faite à la main (SVG, tableaux).
+docs/manuel/**/*.html

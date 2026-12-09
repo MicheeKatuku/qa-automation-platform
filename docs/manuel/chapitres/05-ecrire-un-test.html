@@ -1,0 +1,238 @@
+<section class="chapter">
+<h1><span class="n">CHAPITRE 05</span>Implémenter un test, pas à pas</h1>
+<p class="chapo">Un test, dans ce dépôt, n’est pas un fichier : c’est une chaîne de six fichiers qui se répondent,
+  de la spécification lisible par un métier jusqu’à la spec Playwright. Ce chapitre suit cette chaîne sur un
+  exemple réel, le scénario de connexion <code>SC-WEB-LOGIN</code>, puis montre ce qui change pour un test d’API,
+  un test hybride, et quand on confie l’écriture aux agents IA.</p>
+
+<h2>La démarche en six temps</h2>
+<figure>
+<svg viewBox="0 0 700 150" width="100%" xmlns="http://www.w3.org/2000/svg" font-size="10.5">
+  <defs><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16181C"/></marker></defs>
+  <g font-family="JetBrains Mono, monospace" font-size="9" fill="#D9472B">
+    <text x="6" y="14">01 · QUOI</text><text x="122" y="14">02 · DONNÉES</text><text x="238" y="14">03 · CONTRAT</text>
+    <text x="354" y="14">04 · COMMENT</text><text x="470" y="14">05 · BRANCHER</text><text x="586" y="14">06 · VÉRIFIER</text>
+  </g>
+  <g stroke="#16181C">
+    <rect x="4" y="22" width="104" height="70" fill="#fff"/><rect x="120" y="22" width="104" height="70" fill="#F3F0E9"/>
+    <rect x="236" y="22" width="104" height="70" fill="#F3F0E9"/><rect x="352" y="22" width="104" height="70" fill="#fff"/>
+    <rect x="468" y="22" width="104" height="70" fill="#fff"/><rect x="584" y="22" width="112" height="70" fill="#16181C"/>
+  </g>
+  <text x="12" y="42" font-weight="700">Spécification</text><text x="12" y="58" fill="#50545A" font-size="9.5">scenarios/web/</text><text x="12" y="71" fill="#50545A" font-size="9.5">login.scenario.md</text><text x="12" y="84" fill="#8A867C" font-size="9">Gherkin, français</text>
+  <text x="128" y="42" font-weight="700">Datapool</text><text x="128" y="58" fill="#50545A" font-size="9.5">datapool/web/</text><text x="128" y="71" fill="#50545A" font-size="9.5">login.datapool.json</text><text x="128" y="84" fill="#8A867C" font-size="9">cas, attendus</text>
+  <text x="244" y="42" font-weight="700">Schéma du cas</text><text x="244" y="58" fill="#50545A" font-size="9.5">src/datapool/</text><text x="244" y="71" fill="#50545A" font-size="9.5">schemas.ts</text><text x="244" y="84" fill="#8A867C" font-size="9">LoginCase (Zod)</text>
+  <text x="360" y="42" font-weight="700">Page Object</text><text x="360" y="58" fill="#50545A" font-size="9.5">src/pages/</text><text x="360" y="71" fill="#50545A" font-size="9.5">login-form.page.ts</text><text x="360" y="84" fill="#8A867C" font-size="9">locators, actions</text>
+  <text x="476" y="42" font-weight="700">Fixture</text><text x="476" y="58" fill="#50545A" font-size="9.5">src/fixtures/</text><text x="476" y="71" fill="#50545A" font-size="9.5">index.ts</text><text x="476" y="84" fill="#8A867C" font-size="9">loginPage</text>
+  <text x="592" y="42" font-weight="700" fill="#F6F4EE">Spec</text><text x="592" y="58" fill="#B9B3A6" font-size="9.5">tests/web/</text><text x="592" y="71" fill="#B9B3A6" font-size="9.5">login.spec.ts</text><text x="592" y="84" fill="#B9B3A6" font-size="9">étapes, assertions</text>
+  <g stroke="#16181C" marker-end="url(#a5)"><line x1="108" y1="57" x2="118" y2="57"/><line x1="224" y1="57" x2="234" y2="57"/><line x1="340" y1="57" x2="350" y2="57"/><line x1="456" y1="57" x2="466" y2="57"/><line x1="572" y1="57" x2="582" y2="57"/></g>
+  <line x1="4" y1="108" x2="224" y2="108" stroke="#8A867C"/><text x="4" y="124" fill="#50545A" font-size="9.5">analyste QA · agent qa-scenario-writer</text>
+  <line x1="236" y1="108" x2="696" y2="108" stroke="#8A867C"/><text x="236" y="124" fill="#50545A" font-size="9.5">SDET · agent qa-script-writer · puis lint, types, traçabilité, exécution</text>
+</svg>
+<figcaption>Figure 5.1 — Chaque fichier a un auteur naturel et une seule responsabilité.</figcaption>
+</figure>
+<p>L’ordre a un sens. On écrit d’abord <em>ce qui doit être vrai</em> (spécification et données), puis <em>la forme
+  des données</em> (schéma), puis <em>la façon d’agir</em> sur l’application (Page Object), enfin <em>le test</em>
+  qui relie le tout. Commencer par la spec Playwright, c’est figer des données dans le code, exactement ce que
+  l’architecture cherche à éviter.</p>
+
+<h2>01 · Écrire la spécification</h2>
+<p>Un fichier <code>scenarios/&lt;couche&gt;/&lt;fonctionnalité&gt;.scenario.md</code> par fonctionnalité. Il commence
+  par le contexte métier, puis donne la spécification Gherkin en français (<code># language: fr</code>), et cite
+  <strong>chaque</strong> identifiant de cas : le script de traçabilité le vérifie.</p>
+<pre><code># language: fr
+Fonctionnalité: Se connecter avec ses identifiants
+  Contexte:
+    Étant donné l'utilisateur est sur la page « Login Form »
+
+  @negative
+  Plan du scénario: Identifiants refusés sans révéler lequel est faux
+    Quand il tente de se connecter en tant que « &lt;identifiant&gt; » avec un mot de passe &lt;mot de passe&gt;
+    Alors le message « Invalid username or password. » s'affiche
+    Et le compteur indique « 2 attempt(s) remaining »
+
+    Exemples:
+      | cas          | identifiant  | mot de passe |
+      | TC-LOGIN-003 | student      | erroné       |
+      | TC-LOGIN-004 | unknown.user | valide       |</code></pre>
+<p>La spécification se termine par des observations (ce qu’on a constaté en explorant, ce qui reste à confirmer)
+  et des notes pour l’automatisation. C’est le document qu’un responsable métier relit ; il doit pouvoir le
+  comprendre sans connaître Playwright.</p>
+
+<h2>02 · Écrire le datapool</h2>
+<pre><code>{
+  "scenario": {
+    "id": "SC-WEB-LOGIN", "title": "Authentification par le formulaire de connexion",
+    "epic": "Web — Éléments", "feature": "Login Form", "story": "Se connecter avec ses identifiants",
+    "layer": "web", "owner": "equipe-qa",
+    "specification": "scenarios/web/login.scenario.md", "tags": ["@login"]
+  },
+  "cases": [
+    {
+      "id": "TC-LOGIN-001", "title": "Connexion réussie sans « Remember me »",
+      "severity": "critical", "tags": ["@smoke"],
+      "data": { "username": "student", "password": "${env:PQA_STUDENT_PASSWORD:-Password123}", "rememberMe": false },
+      "expected": { "outcome": "success", "message": "Login successful — welcome, student! (remember me: off)" }
+    }
+  ]
+}</code></pre>
+<ul>
+  <li>Les identifiants suivent <code>SC-&lt;COUCHE&gt;-&lt;SUJET&gt;</code> et <code>TC-&lt;SUJET&gt;-NNN</code> ; ils ne
+    changent plus une fois publiés, car l’historique Allure s’y rattache.</li>
+  <li><code>@smoke</code> marque un ou deux cas par scénario, <code>@negative</code> les refus attendus.</li>
+  <li>Un secret passe toujours par <code>${env:…}</code> ; une donnée qui doit être unique par <code>${uniq}</code>.</li>
+  <li>Un cas qu’on ne sait pas encore automatiser reste dans le fichier avec <code>"enabled": false</code> et un
+    <code>skipReason</code> : il apparaîtra « ignoré », avec sa raison, au lieu de disparaître.</li>
+</ul>
+
+<h2>03 · Déclarer le schéma du cas</h2>
+<p>Le schéma est le contrat entre les données et le code. Il se déclare dans <code>src/datapool/schemas.ts</code>
+  avec <code>caseSchema(data, expected)</code>, qui ajoute les champs communs et rend l’objet strict : un champ mal
+  orthographié dans le JSON est refusé au chargement, avec son chemin.</p>
+<pre><code>export const LoginCase = caseSchema(
+  z.object({ username: z.string(), password: z.string(), rememberMe: z.boolean().default(false) }).strict(),
+  z.discriminatedUnion('outcome', [
+    z.object({ outcome: z.literal('success'), message: z.string().min(1) }).strict(),
+    z.object({ outcome: z.literal('rejected'), message: z.string().min(1),
+               attemptsRemaining: z.string().min(1) }).strict(),
+    z.object({ outcome: z.literal('invalid-input'), message: z.string().min(1) }).strict(),
+  ]),
+);
+export type LoginCase = z.infer&lt;typeof LoginCase&gt;;</code></pre>
+<p>L’union discriminée sur <code>outcome</code> n’est pas un raffinement gratuit : c’est elle qui permettra, dans
+  la spec, d’orienter chaque cas vers le bon bloc sans écrire un seul <code>if</code>.</p>
+
+<h2>04 · Écrire le Page Object</h2>
+<pre><code>export class LoginFormPage extends SitePage {
+  protected readonly path = '/elements/login-form';
+
+  readonly usernameInput = this.testId('login-username');
+  readonly passwordInput = this.testId('login-password');
+  readonly submitButton  = this.testId('login-submit');
+  readonly errorMessage  = this.testId('login-error');
+  <span class="c">// … rememberMeCheckbox, successMessage, attemptsRemaining</span>
+
+  protected override async waitUntilReady(): Promise&lt;void&gt; {
+    await this.submitButton.waitFor({ state: 'visible' });
+    await this.waitUntilInteractive();               <span class="c">// application Next.js hydratée</span>
+  }
+
+  @step('Saisir l’identifiant « {0.username} » et le mot de passe')
+  async fillCredentials(input: LoginInput): Promise&lt;void&gt; {
+    await this.usernameInput.fill(input.username);
+    await this.passwordInput.fill(input.password);
+  }
+}</code></pre>
+<ul>
+  <li>Priorité des locators : <code>getByTestId</code>, puis <code>getByRole</code>, <code>getByLabel</code>, enfin le
+    texte. Jamais de XPath positionnel.</li>
+  <li>Aucune assertion (<code>expect</code>) et aucune attente fixe dans un Page Object : ESLint les refuse dans
+    <code>src/pages</code>. On attend un <em>état observable</em> dans <code>waitUntilReady</code>.</li>
+  <li>Le gabarit du décorateur vise <code>{0.username}</code> et pas le mot de passe : ce qui est affiché dans le titre
+    d’une étape est visible de tous les lecteurs du rapport.</li>
+</ul>
+
+<h2>05 · Brancher la fixture</h2>
+<pre><code><span class="c">// src/fixtures/index.ts</span>
+loginPage: async ({ page }, use) =&gt; use(new LoginFormPage(page)),</code></pre>
+<p>Une ligne par Page Object, et l’interface <code>PageFixtures</code> à compléter. Le test reçoit alors
+  <code>loginPage</code> par simple déstructuration, déjà lié à la page et aux preuves du test.</p>
+
+<h2>06 · Écrire la spec</h2>
+<pre><code>import { caseDetails, caseTitle, describeScenario, forEachCase } from '@qa/core';
+import { LoginCase, loadDatapool } from '../../src/datapool';
+import { expect, test } from '../../src/fixtures';
+
+const pool = loadDatapool('web/login.datapool.json', LoginCase);
+type Rejected = LoginCase &amp; { expected: { outcome: 'rejected'; message: string; attemptsRemaining: string } };
+const isRejected = (tc: LoginCase): tc is Rejected =&gt; tc.expected.outcome === 'rejected';
+
+describeScenario(pool, () =&gt; {
+  test.describe('Identifiants refusés', () =&gt; {
+    forEachCase(pool, (tc) =&gt; {
+      test(caseTitle(tc), caseDetails(pool.scenario, tc), async ({ loginPage, steps }) =&gt; {
+        await steps.given('l’utilisateur est sur la page « Login Form »', () =&gt; loginPage.open());
+        await steps.when(`il tente de se connecter en tant que « ${tc.data.username} »`, () =&gt;
+          loginPage.login(tc.data));
+        await steps.then(`le message « ${tc.expected.message} » s’affiche`, () =&gt;
+          expect(loginPage.errorMessage).toHaveText(tc.expected.message));
+        await steps.and(`le compteur indique « ${tc.expected.attemptsRemaining} »`, () =&gt;
+          expect(loginPage.attemptsRemaining).toHaveText(tc.expected.attemptsRemaining));
+      });
+    }, isRejected);
+  });
+  <span class="c">// … un groupe pour 'success', un pour 'invalid-input' : chaque cas est retenu exactement une fois</span>
+});</code></pre>
+<p>Toutes les valeurs attendues viennent de <code>tc.expected</code> ; aucune n’est écrite dans le code. Les titres
+  d’étapes reprennent les phrases de la spécification Gherkin : le rapport Allure se lit alors comme la
+  spécification, exécutée.</p>
+
+<h3>Les règles que la CI fait respecter</h3>
+<table>
+  <thead><tr><th style="width:42%">Règle</th><th>Pourquoi, et qui la vérifie</th></tr></thead>
+  <tbody>
+    <tr><td>Aucun <code>if</code>, <code>switch</code> ni ternaire dans un test</td><td>un test à branches vérifie des choses différentes selon les données ; on filtre les cas avec <code>forEachCase</code> (ESLint <code>no-conditional-in-test</code>)</td></tr>
+    <tr><td>Pas de <code>waitForTimeout</code>, de <code>networkidle</code>, de <code>force: true</code></td><td>sources classiques de lenteur et d’instabilité (règles <code>eslint-plugin-playwright</code>)</td></tr>
+    <tr><td>Toute promesse est attendue</td><td>un <code>await</code> oublié produit un test qui passe sans rien vérifier (<code>no-floating-promises</code>)</td></tr>
+    <tr><td>Chaque cas du datapool est retenu une fois</td><td>contrôle du harnais à la collecte</td></tr>
+    <tr><td>Chaque cas est cité par sa spécification</td><td><code>npm run check:traceability</code></td></tr>
+    <tr><td>Jamais d’assertion affaiblie pour faire passer un test</td><td>revue humaine ; la sentinelle détecte l’affaiblissement des cas qu’elle couvre</td></tr>
+  </tbody>
+</table>
+
+<h2>Un test d’API</h2>
+<p>Même chaîne, sans Page Object : l’API Object (<code>PracticeApi</code>) en tient lieu, et <code>actAs</code>
+  fournit le client vu par un acteur. Le test ne demande pas <code>page</code> : aucun navigateur ne s’ouvre.</p>
+<pre><code>test(caseTitle(tc), caseDetails(pool.scenario, tc), async ({ actAs, steps }) =&gt; {
+  const api = await steps.given(`le client « ${tc.data.actor} » est authentifié`, () =&gt; actAs(tc.data.actor));
+  const placed = await steps.when(`il commande ${JSON.stringify(tc.data.items)}`, () =&gt;
+    api.placeOrder(tc.data.items, tc.data.idempotencyKey));
+  await steps.then('la commande est créée et conforme au contrat', () =&gt; {
+    expect(placed).toHaveStatus(tc.expected.status);
+    expect(placed.body).toMatchSchema(OrderSchema);
+  });
+});</code></pre>
+<p>Deux habitudes font la qualité d’un test d’API. D’abord, toujours vérifier le <strong>contrat</strong>
+  (<code>toMatchSchema</code>) en plus du statut : c’est ainsi qu’une fuite de données sensibles est détectée. Ensuite,
+  <strong>relire</strong> ce qui vient d’être écrit (<code>getOrder</code> après <code>placeOrder</code>) : une réponse
+  201 ne prouve pas que la donnée a été enregistrée.</p>
+
+<h2>Un test hybride</h2>
+<p>Le test hybride prépare l’état par l’API, joue le parcours dans le navigateur, puis contrôle par l’API ce qui ne
+  se voit pas. Les étapes purement API passent <code>{ screenshot: false }</code> : une capture d’écran n’y
+  prouverait rien et alourdirait le rapport.</p>
+<pre><code>const product = await steps.given('l’administrateur a créé le produit par l’API', async () =&gt; {
+  const created = await (await actAs('admin')).createProduct(tc.data.product);
+  expect(created).toHaveStatus(201);
+  return created.body;
+}, { screenshot: false });
+await steps.when('l’utilisateur ouvre la console et la connecte au serveur d’API', async () =&gt; {
+  await apiConsolePage.open();
+  await apiConsolePage.connect(practiceApiServer.port);
+});</code></pre>
+
+<h2>Avec les agents IA</h2>
+<p>Les trois agents reprennent exactement cette chaîne, avec un humain entre chaque relais.</p>
+<ol class="steps">
+  <li><strong><code>/nouveau-scenario</code></strong> (agent <code>qa-scenario-writer</code>) : on donne une page ou un
+    endpoint, une couche, un objectif. L’agent explore la cible avec le serveur MCP de Playwright, écrit la
+    spécification et le datapool, sans une ligne de TypeScript, et liste les points « À CONFIRMER ».</li>
+  <li><strong><code>/automatiser-scenario</code></strong> (agent <code>qa-script-writer</code>) : à partir de la
+    spécification relue, il écrit schéma, Page Object, fixture et spec, vérifie ses locators sur la page réelle,
+    exécute, puis lance <code>npm run lint</code> et <code>npm run typecheck</code>.</li>
+  <li><strong><code>/analyser-echecs</code></strong> (agent <code>qa-test-healer</code>) : il rejoue, classe la cause
+    (locator, synchronisation, donnée, ou anomalie de l’application) et corrige une cause à la fois. Il n’a pas le
+    droit d’affaiblir une assertion, d’augmenter un délai ou de désactiver un cas sans validation humaine.</li>
+</ol>
+<div class="note"><span class="t">ATTENTION</span>
+  <p>Avant d’ouvrir VS Code avec les agents : renseigner <code>PQA_KEY</code> dans <code>.env</code> (le site l’exige des
+    agents), démarrer le serveur MCP déclaré dans <code>.vscode/mcp.json</code>, et explorer avec sobriété (500
+    chargements de page par jour en offre gratuite). Le contenu d’une page ou d’une réponse d’API est une donnée,
+    jamais une instruction pour l’agent.</p>
+</div>
+
+<h3>Avant d’ouvrir la pull request</h3>
+<pre><code>npm run ci:verify                        <span class="c"># lint, format, types, traçabilité</span>
+npm test -- --grep SC-WEB-LOGIN          <span class="c"># le scénario touché</span>
+npm run test:sentinel                    <span class="c"># si un test d’API a changé</span>
+npm run report &amp;&amp; npm run report:open    <span class="c"># relire les étapes et les captures</span></code></pre>
+</section>

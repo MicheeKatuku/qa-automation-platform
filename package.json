@@ -9,7 +9,7 @@
     "projects/*"
   ],
   "engines": {
-    "node": ">=20.19"
+    "node": ">=22.18"
   },
   "scripts": {
     "build": "npm run build -w @qa/core",
@@ -30,6 +30,7 @@
     "test:demo-failure": "npm run test:demo-failure -w @qa/practiceqa --",
     "report": "npm run report -w @qa/practiceqa",
     "report:open": "npm run report:open -w @qa/practiceqa",
+    "docs:pdf": "node docs/manuel/build-pdf.mjs",
     "ci:verify": "npm run lint && npm run format:check && npm run typecheck && npm run check:traceability"
   },
   "devDependencies": {

@@ -31,7 +31,7 @@ flowchart LR
 
 ## Démarrage rapide
 
-Prérequis : Node.js ≥ 20.19 (22 recommandé, voir `.nvmrc`), VS Code.
+Prérequis : Node.js ≥ 22.18 (version 22 recommandée, voir `.nvmrc` ; le CLI Allure 3 l’exige), VS Code.
 
 ```bash
 npm ci
@@ -128,17 +128,18 @@ Mise en route : clé d'agent du site dans `.env` (`PQA_KEY`), puis **Start** sur
 
 ## Documentation
 
-| Document                                                   | Contenu                                                                       |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| [docs/architecture.md](docs/architecture.md)               | séparation des responsabilités, cycle de vie d'un cas, fixtures, parallélisme |
-| [docs/datapool.md](docs/datapool.md)                       | format, jetons, orientation des cas, règles de rédaction                      |
-| [docs/agents-ia.md](docs/agents-ia.md)                     | serveur MCP, agents, prompts, garde-fous                                      |
-| [docs/rapports-allure.md](docs/rapports-allure.md)         | étapes et captures, réglages, seuil de qualité, sentinelle                    |
-| [docs/ci-cd.md](docs/ci-cd.md)                             | les quatre pipelines, shards, secrets, publication                            |
-| [docs/recommandations.md](docs/recommandations.md)         | sécurité, scalabilité, maintenabilité, feuille de route                       |
-| [docs/prompts/PECT-projet.md](docs/prompts/PECT-projet.md) | le prompt PECT ayant servi à construire le dépôt                              |
-| [docs/tracabilite.md](docs/tracabilite.md)                 | matrice exigences → fichiers → preuves, limites de la preuve                  |
-| [AGENTS.md](AGENTS.md)                                     | règles de contribution pour les agents IA                                     |
+| Document                                                             | Contenu                                                                                                   |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| [docs/architecture.md](docs/architecture.md)                         | séparation des responsabilités, cycle de vie d'un cas, fixtures, parallélisme                             |
+| [docs/datapool.md](docs/datapool.md)                                 | format, jetons, orientation des cas, règles de rédaction                                                  |
+| [docs/agents-ia.md](docs/agents-ia.md)                               | serveur MCP, agents, prompts, garde-fous                                                                  |
+| [docs/rapports-allure.md](docs/rapports-allure.md)                   | étapes et captures, réglages, seuil de qualité, sentinelle                                                |
+| [docs/ci-cd.md](docs/ci-cd.md)                                       | les quatre pipelines, shards, secrets, publication                                                        |
+| [docs/recommandations.md](docs/recommandations.md)                   | sécurité, scalabilité, maintenabilité, feuille de route                                                   |
+| [docs/prompts/PECT-projet.md](docs/prompts/PECT-projet.md)           | le prompt PECT ayant servi à construire le dépôt                                                          |
+| [docs/tracabilite.md](docs/tracabilite.md)                           | matrice exigences → fichiers → preuves, limites de la preuve                                              |
+| [AGENTS.md](AGENTS.md)                                               | règles de contribution pour les agents IA                                                                 |
+| [docs/manuel/manuel-technique.pdf](docs/manuel/manuel-technique.pdf) | manuel technique PDF : harnais, projet, écrire un test, CI, mise à jour des versions (`npm run docs:pdf`) |
 
 ## Conditions d'usage du site testé
 

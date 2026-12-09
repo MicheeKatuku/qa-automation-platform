@@ -36,7 +36,7 @@ flowchart LR
 | Résultats JUnit   | (dans Allure)                                                               | `reports:junit`                 | étape `junit`                                  | `PublishTestResults@2`            |
 | Historique Allure | `actions/cache`                                                             | `cache` par branche             | (à brancher sur un stockage)                   | (idem)                            |
 | Publication       | GitHub Pages si `PUBLISH_REPORT_TO_PAGES`                                   | GitLab Pages, idem              | HTML Publisher                                 | artefact `allure-report`          |
-| Campagne nocturne | `schedule`, 4 navigateurs                                                   | planification GitLab            | `cron('H 2 * * 1-5')`                          | `schedules`, 4 navigateurs        |
+| Campagne nocturne | `schedule`, 4 navigateurs                                                   | planification GitLab            | `cron('H 2 * * 1-5')`, Edge seul               | `schedules`, 4 navigateurs        |
 
 ## 2. Choix de conception
 
@@ -65,7 +65,7 @@ n'empêche pas l'exécution du suivant ».
 
 **Rapport consolidé, pas quatre rapports.** Chaque shard produit ses `allure-results` (fichiers à noms
 uniques) et un rapport _blob_ Playwright. Le job de rapport les fusionne, puis génère un seul rapport
-Allure et un seul rapport HTML Playwright.
+Allure (et, sur GitHub et GitLab, qui fusionnent aussi les rapports _blob_, un seul rapport HTML Playwright).
 
 **Sentinelle en parallèle de la qualité.** Elle ne charge aucune page Web (serveur d'API local) et
 s'exécute en quelques secondes. Elle vérifie que la suite _sait encore échouer_ (voir

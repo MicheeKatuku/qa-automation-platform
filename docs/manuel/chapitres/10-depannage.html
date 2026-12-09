@@ -1,0 +1,72 @@
+<section class="chapter">
+<h1><span class="n">CHAPITRE 10</span>Dépannage</h1>
+<p class="chapo">La plupart des erreurs de la plateforme sont conçues pour se lire seules : elles nomment le fichier,
+  le champ ou la variable en cause. Ce chapitre les regroupe par moment d’apparition, avec leur cause probable et le
+  geste qui les corrige.</p>
+
+<h2>À l’installation</h2>
+<table>
+  <thead><tr><th style="width:33%">Symptôme</th><th style="width:30%">Cause probable</th><th>Remède</th></tr></thead>
+  <tbody>
+    <tr><td><code>npm ci</code> échoue avec <code>EBADENGINE</code></td><td>Node antérieur à 22.18 ; <code>engine-strict</code> est actif</td><td>installer Node 22 récent (<code>nvm use</code> lit <code>.nvmrc</code>)</td></tr>
+    <tr><td><code>browsers:install</code> échoue sur Edge sous Linux</td><td>l’installation passe par <code>apt</code> et demande les droits root</td><td>lancer avec <code>sudo</code> disponible, ou utiliser l’image <code>ci/playwright-edge.Dockerfile</code></td></tr>
+    <tr><td><code>Cannot find module '@qa/core'</code> dans un script</td><td>harnais jamais compilé</td><td><code>npm run build</code> (ou <code>npm run browsers:install</code> à la racine, qui compile d’abord)</td></tr>
+    <tr><td>Erreurs de types sur des symboles de <code>@qa/core</code> pourtant présents</td><td><code>dist/</code> périmé : le projet lit les déclarations compilées</td><td><code>npm run build</code>, puis relancer le serveur TypeScript de l’éditeur</td></tr>
+  </tbody>
+</table>
+
+<h2>À la collecte, avant le premier test</h2>
+<p>Ces erreurs arrêtent <code>playwright test</code> sans exécuter aucun test. C’est voulu : une donnée fausse ne doit
+  jamais se déguiser en régression de l’application.</p>
+<table>
+  <thead><tr><th style="width:38%">Message</th><th>Signification et remède</th></tr></thead>
+  <tbody>
+    <tr><td><code>Configuration d'environnement invalide : • NOM : …</code></td><td>une variable a une valeur refusée par son schéma (booléen mal écrit, URL invalide, navigateur inconnu) ; corriger <code>.env</code> ou la variable du pipeline</td></tr>
+    <tr><td><code>Datapool invalide : &lt;fichier&gt; • cases[2].expected.message : …</code></td><td>le JSON ne respecte pas le schéma du cas ; le chemin désigne le champ exact</td></tr>
+    <tr><td><code>… : la variable d'environnement « NOM » est requise</code></td><td>jeton <code>${env:NOM}</code> sans valeur par défaut ; définir la variable ou écrire <code>${env:NOM:-défaut}</code></td></tr>
+    <tr><td><code>identifiant de cas en double</code> / <code>déclaré deux fois</code></td><td>deux cas portent le même <code>TC-…</code>, dans un fichier ou dans deux ; renuméroter le nouveau, jamais l’ancien</td></tr>
+    <tr><td><code>Cas jamais déclarés comme tests : TC-…</code></td><td>aucun filtre de <code>forEachCase</code> ne retient ce cas (souvent un nouveau <code>outcome</code>) ; ajouter le groupe ou corriger le filtre</td></tr>
+    <tr><td><code>le cas TC-… est retenu par plusieurs groupes</code></td><td>deux filtres se recouvrent ; les rendre exclusifs</td></tr>
+    <tr><td><code>did not expect test() to be called here</code></td><td>deux copies de <code>@playwright/test</code>, ou une spec qui importe <code>test</code> ailleurs que depuis <code>src/fixtures</code></td></tr>
+  </tbody>
+</table>
+
+<h2>À l’exécution</h2>
+<table>
+  <thead><tr><th style="width:33%">Symptôme</th><th style="width:30%">Cause probable</th><th>Remède</th></tr></thead>
+  <tbody>
+    <tr><td><code>Executable doesn't exist at …</code></td><td>navigateur absent, ou d’une autre version que celle de Playwright</td><td><code>npm run browsers:install</code> avec le bon <code>BROWSERS</code> ; en CI, vérifier l’étiquette de l’image (chapitre 9)</td></tr>
+    <tr><td><code>Empreinte inattendue pour …practiceqa-api.mjs</code></td><td>le serveur embarqué a été modifié</td><td>restaurer le fichier (<code>git checkout</code>) ou suivre la procédure D du chapitre 9</td></tr>
+    <tr><td><code>Practice API (worker N) n'a pas répondu sur … en 15000 ms</code></td><td>port bloqué, machine saturée, Node absent du chemin</td><td>lire les dernières lignes de journal jointes au message ; réduire <code>WORKERS</code></td></tr>
+    <tr><td>Un test de connexion échoue au hasard ; l’URL finit par <code>login-form?</code></td><td>clic envoyé avant l’hydratation de l’application Next.js : le formulaire part en soumission native</td><td>pour toute nouvelle page du site, appeler <code>waitUntilInteractive()</code> dans <code>waitUntilReady</code></td></tr>
+    <tr><td>La console du site n’affiche jamais « Connected » (tests hybrides)</td><td>permission <em>Local Network Access</em> manquante, ou navigateur non Chromium</td><td>les tests hybrides s’exécutent sur le navigateur de référence ; ne pas les forcer sur Firefox ou Safari</td></tr>
+    <tr><td><code>net::ERR_CONNECTION_RESET</code> sur le site public</td><td>incident réseau du site, hors de notre contrôle</td><td>la relance unique de la CI le couvre ; le cas apparaît « instable » dans Allure</td></tr>
+    <tr><td>Vidéo impossible : <code>ffmpeg</code> introuvable</td><td>binaire d’enregistrement non installé</td><td><code>npx playwright install ffmpeg</code>, ou <code>VIDEO=off</code> pour un diagnostic local</td></tr>
+    <tr><td>Firefox refuse de démarrer dans un conteneur</td><td><code>HOME</code> n’appartient pas à l’utilisateur du conteneur</td><td><code>HOME=/root</code> dans l’image Playwright (déjà fait sur GitHub)</td></tr>
+    <tr><td>Un cas <code>TC-PRIV-…</code> retrouve sa trace dans l’autre fenêtre</td><td>contexte persistant ou <code>storageState</code> partagé introduit quelque part</td><td>retirer <code>launchPersistentContext</code> ou le <code>storageState</code> ; c’est une régression du socle, pas du site</td></tr>
+  </tbody>
+</table>
+
+<h2>Dans la CI</h2>
+<table>
+  <thead><tr><th style="width:33%">Symptôme</th><th style="width:30%">Cause probable</th><th>Remède</th></tr></thead>
+  <tbody>
+    <tr><td>Seuil de qualité : trop peu de tests</td><td>filtre erroné, shard mal configuré, fichier exclu ; ou cas retirés volontairement</td><td>comparer avec <code>playwright test --list</code> ; mettre à jour <code>MIN_TESTS</code> si le changement est voulu</td></tr>
+    <tr><td>Sentinelle : « l’anomalie n’est plus détectée »</td><td>une assertion ou un contrat a été affaibli</td><td>restaurer la vérification ; ne jamais retoucher la sentinelle pour la faire passer</td></tr>
+    <tr><td>Sentinelle : un autre cas échoue</td><td>un test fragile, ou une anomalie qui en touche plus que prévu</td><td>rejouer <code>npm run test:api:buggy</code> et lire le cas</td></tr>
+    <tr><td>Traçabilité incomplète</td><td>un cas du datapool n’est pas cité dans la spécification</td><td>ajouter la ligne au tableau d’exemples ou au scénario Gherkin</td></tr>
+    <tr><td><code>npm audit</code> échoue (niveau <em>high</em>)</td><td>vulnérabilité publiée dans une dépendance</td><td>attendre ou appliquer la pull request Dependabot ; en dernier recours, une surcharge <code>overrides</code> documentée</td></tr>
+  </tbody>
+</table>
+
+<h2>Déboguer un test</h2>
+<pre><code>npm run test:ui -w @qa/practiceqa                              <span class="c"># exécution pas à pas, DOM et réseau</span>
+HEADLESS=false WORKERS=1 npm test -- --grep TC-LOGIN-003        <span class="c"># voir le navigateur</span>
+PWDEBUG=1 npm test -- --grep TC-LOGIN-003                       <span class="c"># inspecteur Playwright</span>
+npx playwright show-trace projects/practiceqa/test-results/…/trace.zip</code></pre>
+<p>La trace est le meilleur outil d’analyse : elle rejoue le test action par action, avec le DOM, la console et le
+  réseau à chaque instant. Elle est conservée pour chaque test en échec, et s’ouvre aussi depuis Allure. Avant de
+  conclure à une anomalie de l’application, vérifier dans cet ordre : le locator (la page a-t-elle changé ?), la
+  synchronisation (attend-on un état observable ?), la donnée (le datapool est-il encore vrai ?). C’est l’ordre que
+  suit l’agent réparateur, et il a fait ses preuves.</p>
+</section>

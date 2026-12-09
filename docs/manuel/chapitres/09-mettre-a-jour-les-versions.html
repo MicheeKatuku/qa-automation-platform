@@ -1,0 +1,154 @@
+<section class="chapter">
+<h1><span class="n">CHAPITRE 09</span>Mettre à jour les versions</h1>
+<p class="chapo">Une plateforme de test qui ne suit pas ses dépendances finit par tester avec des navigateurs que
+  plus personne n’utilise. Mais une mise à jour mal coordonnée casse la CI d’une façon déroutante. Ce chapitre
+  recense chaque version figée du dépôt, explique lesquelles sont liées entre elles, et donne une procédure pour
+  chaque type de mise à jour.</p>
+
+<h2>Ce qui est figé, et pourquoi</h2>
+<p>Trois mécanismes rendent les installations reproductibles. Le fichier <code>package-lock.json</code> fige
+  l’arbre complet des dépendances : <code>npm ci</code> l’installe à l’identique, sur un poste comme en CI. Le
+  fichier <code>.npmrc</code> impose <code>save-exact=true</code> (toute nouvelle dépendance est enregistrée en version
+  exacte) et <code>engine-strict=true</code> (npm refuse d’installer sur un Node trop ancien). Enfin, les images Docker
+  de CI portent une étiquette de version, jamais <code>latest</code>.</p>
+<figure>
+<svg viewBox="0 0 700 230" width="100%" xmlns="http://www.w3.org/2000/svg" font-size="10.5">
+  <defs><marker id="a9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#D9472B"/></marker></defs>
+  <rect x="250" y="12" width="200" height="56" fill="#16181C"/>
+  <text x="262" y="34" font-weight="700" fill="#F6F4EE">@playwright/test 1.65.2</text>
+  <text x="262" y="52" fill="#B9B3A6" font-size="9.5">package.json · package-lock.json</text>
+  <g stroke="#16181C" fill="#fff">
+    <rect x="4" y="110" width="160" height="62"/><rect x="180" y="110" width="160" height="62"/>
+    <rect x="356" y="110" width="160" height="62"/><rect x="532" y="110" width="164" height="62"/>
+  </g>
+  <text x="14" y="130" font-weight="700">Image Docker</text><text x="14" y="146" fill="#50545A" font-size="9.5">playwright:v1.65.2-noble</text><text x="14" y="160" fill="#50545A" font-size="9.5">GitHub · GitLab · Jenkins</text>
+  <text x="190" y="130" font-weight="700">Image Jenkins + Edge</text><text x="190" y="146" fill="#50545A" font-size="9.5">FROM … v1.65.2-noble</text><text x="190" y="160" fill="#50545A" font-size="9.5">playwright@1.65.2 install</text>
+  <text x="366" y="130" font-weight="700">Navigateurs</text><text x="366" y="146" fill="#50545A" font-size="9.5">Chromium, Firefox, WebKit</text><text x="366" y="160" fill="#50545A" font-size="9.5">révisions liées à la version</text>
+  <text x="542" y="130" font-weight="700">allure-playwright</text><text x="542" y="146" fill="#50545A" font-size="9.5">exige Playwright ≥ 1.62</text><text x="542" y="160" fill="#50545A" font-size="9.5">peer du harnais ≥ 1.56</text>
+  <g stroke="#D9472B" fill="none" marker-end="url(#a9)" stroke-width="1.3">
+    <path d="M300,68 L90,108"/><path d="M330,68 L260,108"/><path d="M370,68 L436,108"/><path d="M420,68 L610,108"/>
+  </g>
+  <text x="4" y="200" font-weight="700">Autres couplages</text>
+  <text x="4" y="218" fill="#50545A" font-size="9.5">TypeScript &lt; 6.1 tant que typescript-eslint 8.x l’exige · Node ≥ 22.18 (CLI Allure 3.33 + engine-strict) · @types/node suit la version majeure de Node</text>
+</svg>
+<figcaption>Figure 9.1 — Playwright est le pivot : sa version fixe celle des images de CI et des navigateurs.</figcaption>
+</figure>
+<p>La règle de lecture est simple : <strong>une version de Playwright correspond à une révision précise de chaque
+  navigateur</strong>. Le paquet npm sait piloter ces révisions-là, et l’image Docker du même numéro les contient
+  déjà. Monter le paquet sans l’image, c’est demander à Playwright 1.66 des navigateurs que l’image 1.65 n’a pas :
+  la campagne échoue avant le premier test, avec un message « Executable doesn’t exist ».</p>
+
+<h2>L’inventaire des versions</h2>
+<table>
+  <thead><tr><th style="width:22%">Composant</th><th style="width:15%">Version</th><th>Emplacements à modifier</th></tr></thead>
+  <tbody>
+    <tr><td>Node.js (cible)</td><td><code>22</code></td><td><code>.nvmrc</code> (lu par <code>setup-node</code> sur GitHub) ; <code>azure-pipelines.yml</code> : trois <code>versionSpec: '22.x'</code></td></tr>
+    <tr><td>Node.js (minimum)</td><td><code>&gt;=22.18</code></td><td><code>package.json</code> (<code>engines</code>), <code>README.md</code> ; imposé de fait par le CLI Allure</td></tr>
+    <tr><td><code>@playwright/test</code></td><td><code>1.65.2</code></td><td><code>package.json</code> ; plancher <em>peer</em> du harnais : <code>packages/core/package.json</code> (<code>&gt;=1.56.0</code>)</td></tr>
+    <tr><td>Image Playwright</td><td><code>v1.65.2-noble</code></td><td><code>.github/workflows/e2e.yml</code> (job <code>e2e</code>), <code>.gitlab-ci.yml</code> (<code>default.image</code>), <code>Jenkinsfile</code> (<code>PLAYWRIGHT_IMAGE</code>), <code>ci/playwright-edge.Dockerfile</code> (<code>FROM</code>)</td></tr>
+    <tr><td><code>playwright@</code> du Dockerfile</td><td><code>1.65.2</code></td><td><code>ci/playwright-edge.Dockerfile</code>, ligne <code>RUN</code></td></tr>
+    <tr><td>Allure (CLI, rapport)</td><td><code>^3.33.0</code></td><td><code>package.json</code></td></tr>
+    <tr><td><code>allure-playwright</code>, <code>allure-js-commons</code></td><td><code>^3.16.0</code></td><td><code>package.json</code> ; <em>peer</em> du harnais pour <code>allure-js-commons</code></td></tr>
+    <tr><td>TypeScript</td><td><code>~6.0.3</code></td><td><code>package.json</code> ; règle <code>ignore</code> de <code>.github/dependabot.yml</code></td></tr>
+    <tr><td>ESLint, typescript-eslint, Prettier, plugin Playwright</td><td><code>^10.16</code>, <code>^8.75</code>, <code>^3.10</code>, <code>^2.12</code></td><td><code>package.json</code></td></tr>
+    <tr><td>Zod, dotenv</td><td><code>4.6.7</code>, <code>18.0.10</code></td><td><code>packages/core/package.json</code> (versions exactes)</td></tr>
+    <tr><td><code>@types/node</code>, <code>cross-env</code></td><td><code>^22.20.7</code>, <code>10.1.0</code></td><td><code>package.json</code>, <code>projects/practiceqa/package.json</code></td></tr>
+    <tr><td><code>glob</code> (surcharge)</td><td><code>14.0.8</code></td><td><code>overrides</code> de <code>package.json</code> : remplace une version vulnérable tirée par Allure</td></tr>
+    <tr><td>Actions GitHub</td><td><code>checkout@v5</code>, <code>setup-node@v5</code>, <code>cache@v4</code>…</td><td><code>.github/workflows/*.yml</code> ; Dependabot les suit</td></tr>
+    <tr><td>Practice API embarquée</td><td><code>1.0.1</code></td><td>fichier <code>tools/practiceqa-api/practiceqa-api.mjs</code> et son empreinte dans <code>src/support/practice-api-server.ts</code></td></tr>
+    <tr><td>Microsoft Edge</td><td>canal stable</td><td>non figé : installé à chaque exécution (ou à la construction de l’image Jenkins)</td></tr>
+    <tr><td>La plateforme</td><td><code>1.0.0</code></td><td><code>package.json</code> racine, <code>packages/core/package.json</code>, dépendance <code>"@qa/core": "1.0.0"</code> du projet</td></tr>
+  </tbody>
+</table>
+<div class="note"><span class="t">ATTENTION</span>
+  <p>Les plages <code>^</code> et <code>~</code> de <code>package.json</code> ne veulent pas dire que les versions
+    bougent seules : c’est le lockfile qui fait foi, et <code>npm ci</code> ne le modifie jamais. Une version ne change
+    que par <code>npm install</code>, donc par un geste volontaire ou une pull request de Dependabot.</p>
+</div>
+
+<h2>Dependabot : ce qu’il fait, et ce qu’il ne fait pas</h2>
+<p><code>.github/dependabot.yml</code> ouvre chaque lundi des pull requests groupées pour npm, et chaque semaine une
+  pull request pour les actions GitHub. Les groupes évitent le bruit et, surtout, font avancer ensemble ce qui doit
+  avancer ensemble.</p>
+<table>
+  <thead><tr><th style="width:18%">Groupe</th><th style="width:38%">Paquets</th><th>Point de vigilance</th></tr></thead>
+  <tbody>
+    <tr><td><code>playwright</code></td><td><code>@playwright/*</code>, <code>playwright</code>, <code>playwright-core</code></td><td>ne modifie <strong>pas</strong> les images Docker ni le Dockerfile : à compléter à la main (procédure A)</td></tr>
+    <tr><td><code>allure</code></td><td><code>allure</code>, <code>allure-*</code></td><td>vérifier l’exigence de Node du CLI et regénérer un rapport</td></tr>
+    <tr><td><code>lint-format</code></td><td>ESLint, typescript-eslint, Prettier</td><td>une nouvelle règle peut faire échouer <code>npm run lint</code> sans qu’aucun test ne change</td></tr>
+    <tr><td><code>runtime</code></td><td>Zod, dotenv, cross-env, <code>@types/node</code></td><td><code>@types/node</code> doit rester sur la version majeure de Node (22)</td></tr>
+    <tr><td><code>actions</code></td><td>toutes les actions GitHub</td><td>lire les notes de version d’une montée majeure</td></tr>
+  </tbody>
+</table>
+<p>TypeScript est exclu des montées mineures et majeures, parce que typescript-eslint 8 n’accepte que
+  <code>typescript &lt; 6.1</code>. <code>@types/node</code> est exclu des montées majeures : les déclarations de Node 26
+  décriraient des API absentes du Node 22 qui exécute réellement les tests. Enfin, Dependabot ne connaît ni les
+  images Docker ni <code>.nvmrc</code> : ces deux familles se mettent à jour à la main.</p>
+
+<h2>Procédure A — monter Playwright</h2>
+<p>C’est la mise à jour la plus fréquente et la plus couplée. Exemple pour passer de 1.65.2 à 1.66.0 :</p>
+<ol class="steps">
+  <li>Lire les notes de version de Playwright : changements cassants, navigateurs embarqués, version minimale de Node.</li>
+  <li>Monter le paquet, ce qui met à jour <code>package.json</code> et le lockfile :
+    <pre><code>npm install --save-dev --save-exact @playwright/test@1.66.0</code></pre></li>
+  <li>Remplacer l’étiquette de l’image et la version du Dockerfile, en une commande, puis vérifier qu’il ne reste rien :
+    <pre><code>grep -rl "1\.65\.2" .github .gitlab-ci.yml Jenkinsfile ci docs | xargs sed -i 's/1\.65\.2/1.66.0/g'
+grep -rn "1\.65\.2" --exclude-dir=node_modules --exclude=package-lock.json .</code></pre></li>
+  <li>Installer les navigateurs de la nouvelle version et exécuter la campagne locale sur les quatre navigateurs :
+    <pre><code>BROWSERS=edge,chromium,firefox,safari npm run browsers:install
+BROWSERS=edge,chromium,firefox,safari npm test
+npm run test:sentinel &amp;&amp; npm run ci:verify</code></pre></li>
+  <li>Ouvrir la pull request, puis lancer manuellement le workflow GitHub avec <code>browsers=edge,chromium,firefox,safari</code>
+    pour valider les quatre navigateurs en CI avant de fusionner. Sur Jenkins, l’image dérivée se reconstruit d’elle-même :
+    sa première ligne a changé.</li>
+</ol>
+<div class="tip"><span class="t">PRATIQUE</span>
+  <p>Quand Dependabot ouvre la pull request du groupe <code>playwright</code>, les étapes 1, 2 et 4 sont déjà faites ou
+    automatiques : il reste l’étape 3, à pousser sur la branche de Dependabot, et la campagne de validation.</p>
+</div>
+
+<h2>Procédure B — traiter une pull request Dependabot</h2>
+<ol class="steps">
+  <li>Identifier le groupe et le type de montée (correctif, mineure, majeure). Une montée majeure se lit avec ses notes de
+    version, sans exception.</li>
+  <li>Laisser la CI s’exécuter : qualité, sentinelle, 63 tests, seuil. Un échec de <code>lint</code> après une montée de
+    <code>lint-format</code> se corrige dans la même branche, sans désactiver la règle par réflexe.</li>
+  <li>Pour <code>@types/node</code> ou TypeScript, vérifier la compatibilité avec Node 22 et typescript-eslint ; refuser
+    (fermer la pull request) une montée qui ne correspond pas au Node exécuté.</li>
+  <li>Fusionner. Les autres pull requests de Dependabot se rebasent d’elles-mêmes.</li>
+</ol>
+
+<h2>Procédure C — changer de version de Node</h2>
+<p>Modifier <code>.nvmrc</code> (GitHub le lit), les trois <code>versionSpec</code> d’Azure, et si besoin
+  <code>engines</code> dans <code>package.json</code>. Les jobs qui tournent dans l’image Playwright utilisent le Node de
+  l’image : changer de Node peut donc demander de changer d’image. La CI a d’ailleurs prouvé la compatibilité de l’image
+  actuelle, puisque <code>npm ci</code> y réussit malgré <code>engine-strict</code> et l’exigence de Node 22.18 du CLI
+  Allure. Mettre enfin <code>@types/node</code> sur la nouvelle version majeure.</p>
+
+<h2>Procédure D — mettre à jour la Practice API embarquée</h2>
+<ol class="steps">
+  <li>Télécharger la nouvelle version sur la page officielle <code>/api-practice</code> du site.</li>
+  <li>Comparer son empreinte à celle qu’affiche la page (« Verify the download ») :
+    <pre><code>sha256sum projects/practiceqa/tools/practiceqa-api/practiceqa-api.mjs</code></pre></li>
+  <li>Relire le diff : c’est du code tiers exécuté par chaque worker.</li>
+  <li>Reporter l’empreinte dans <code>PRACTICE_API_SHA256</code> (<code>src/support/practice-api-server.ts</code>) et la version
+    dans <code>tools/practiceqa-api/README.md</code>, puis lancer <code>npm run test:api</code> et
+    <code>npm run test:sentinel</code> : une nouvelle version peut corriger ou déplacer une anomalie du mode <code>buggy</code>.</li>
+</ol>
+
+<h2>Procédure E — faire évoluer la plateforme elle-même</h2>
+<p>Le harnais suit le versionnage sémantique. Une correction sans changement d’API monte le correctif (1.0.1) ; un
+  ajout compatible, comme le catalogue des navigateurs, monte la mineure (1.1.0) ; un changement qui oblige les projets
+  à modifier leur code, comme renommer une fixture, monte la majeure (2.0.0). On modifie la version dans
+  <code>packages/core/package.json</code> et la dépendance <code>"@qa/core"</code> de chaque projet, puis on lance
+  <code>npm install</code> pour mettre le lockfile à jour. Le manuel affiche la version de <code>package.json</code>
+  racine sur sa couverture : la monter aussi lors d’une version publiée.</p>
+
+<h2>Procédure F — quand le nombre de tests change</h2>
+<p>Ajouter un cas, un scénario ou un navigateur par défaut change le nombre de tests attendus par le seuil de
+  qualité. Mettre à jour la valeur dans les quatre pipelines (<code>MIN_TESTS</code> par défaut de <code>e2e.yml</code>,
+  variable <code>MIN_TESTS</code> de <code>.gitlab-ci.yml</code>, <code>MIN_TESTS=63</code> du <code>Jenkinsfile</code> et
+  d’<code>azure-pipelines.yml</code>), puis les chiffres de référence du <code>README.md</code>, de
+  <code>docs/rapports-allure.md</code> et de <code>docs/tracabilite.md</code>. La commande suivante donne le nombre exact :</p>
+<pre><code>npx playwright test --list -c projects/practiceqa | tail -1      <span class="c"># « Total: 63 tests in 10 files »</span></code></pre>
+</section>

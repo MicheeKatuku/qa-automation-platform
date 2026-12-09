@@ -117,8 +117,9 @@ flowchart TB
    _stories_ sans cas `critical` sont des angles morts.
 3. **Décisions d'architecture tracées** (ADR, `docs/adr/0001-…md`) : pourquoi Allure 3, pourquoi un
    serveur d'API par worker… Les raisons se perdent plus vite que le code.
-4. **Mise à jour Playwright en un seul geste** : PR Dependabot du groupe `playwright` + version de
-   l'image Docker dans les quatre pipelines + exécution complète. TypeScript reste bloqué sous 6.1 tant
+4. **Mise à jour Playwright en un seul geste** : PR Dependabot du groupe `playwright` + étiquette de
+   l'image Docker (GitHub, GitLab, Jenkins et `ci/playwright-edge.Dockerfile`) + exécution complète sur les
+   quatre navigateurs. Procédure détaillée : manuel technique, chapitre 9. TypeScript reste bloqué sous 6.1 tant
    que `typescript-eslint` ne l'accepte pas (règle `ignore` dans Dependabot).
 5. **Garder les spécifications vivantes** : c'est désormais contrôlé. `npm run check:traceability` (inclus
    dans `ci:verify`) échoue si un cas du datapool n'est pas cité dans son `.scenario.md`.

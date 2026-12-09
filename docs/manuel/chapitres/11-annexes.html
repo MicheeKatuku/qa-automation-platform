@@ -1,0 +1,90 @@
+<section class="chapter">
+<h1><span class="n">CHAPITRE 11</span>Annexes</h1>
+<p class="chapo">Les références à garder sous la main : variables d’environnement, commandes, réglages des outils
+  de qualité, et un glossaire des termes employés dans ce manuel.</p>
+
+<h2>A · Variables d’environnement</h2>
+<p>Toutes se règlent dans <code>.env</code> (copié depuis <code>.env.example</code>, jamais commité) ou dans
+  l’environnement du pipeline, qui l’emporte. Une valeur vide ou une macro Azure non résolue vaut « non définie ».</p>
+<table>
+  <thead><tr><th style="width:30%">Variable</th><th style="width:22%">Défaut</th><th>Effet</th></tr></thead>
+  <tbody>
+    <tr><td colspan="3"><strong>Application et données</strong></td></tr>
+    <tr><td><code>BASE_URL</code></td><td>site public</td><td>application testée</td></tr>
+    <tr><td><code>PQA_KEY</code></td><td>—</td><td>clé <code>x-pqa-key</code> des agents IA, envoyée au seul domaine du site</td></tr>
+    <tr><td><code>PQA_STUDENT_PASSWORD</code></td><td><code>Password123</code></td><td>mot de passe du compte de démonstration (jeton du datapool de connexion)</td></tr>
+    <tr><td><code>PRACTICE_API_URL</code></td><td>—</td><td>API partagée déjà démarrée ; absente, un serveur local par worker</td></tr>
+    <tr><td><code>PRACTICE_API_MODE</code></td><td><code>clean</code></td><td><code>buggy</code> active les huit anomalies</td></tr>
+    <tr><td><code>PRACTICE_API_{ADMIN,RAVI,MEERA}_PASSWORD</code></td><td>valeurs publiques</td><td>comptes de l’API</td></tr>
+    <tr><td colspan="3"><strong>Navigateurs</strong></td></tr>
+    <tr><td><code>BROWSERS</code></td><td><code>edge</code></td><td>liste de <code>edge</code>, <code>chromium</code>, <code>firefox</code>, <code>safari</code> (alias <code>msedge</code>, <code>webkit</code>), toujours remise dans cet ordre</td></tr>
+    <tr><td><code>PRIVATE_BROWSING</code></td><td><code>true</code></td><td>drapeaux natifs de navigation privée</td></tr>
+    <tr><td><code>CHROMIUM_EXECUTABLE_PATH</code></td><td>—</td><td>binaire Chromium imposé (sans effet sur Edge)</td></tr>
+    <tr><td><code>HEADLESS</code></td><td><code>true</code></td><td><code>false</code> pour voir le navigateur</td></tr>
+    <tr><td colspan="3"><strong>Exécution</strong></td></tr>
+    <tr><td><code>WORKERS</code></td><td>50 % en CI, sinon max(2, cœurs/2)</td><td>nombre ou pourcentage (<code>4</code>, <code>50%</code>)</td></tr>
+    <tr><td><code>RETRIES</code></td><td>1 en CI, sinon 0</td><td>entre 0 et 3</td></tr>
+    <tr><td><code>CI</code></td><td><code>false</code></td><td>active les réglages de CI (<code>forbidOnly</code>, reporter <code>blob</code>…)</td></tr>
+    <tr><td><code>DEMO_FAILURES</code></td><td><code>false</code></td><td>inclut le cas de démonstration <code>@demo-failure</code></td></tr>
+    <tr><td><code>PW_AGENTS</code></td><td>—</td><td><code>1</code> ajoute le projet <code>agents</code> (posé par le serveur MCP)</td></tr>
+    <tr><td colspan="3"><strong>Preuves et rapport</strong></td></tr>
+    <tr><td><code>STEP_SCREENSHOTS</code></td><td><code>all</code></td><td><code>all</code>, <code>failure</code>, <code>off</code></td></tr>
+    <tr><td><code>STEP_SCREENSHOT_FULL_PAGE</code></td><td><code>false</code></td><td>pleine page pour toutes les captures</td></tr>
+    <tr><td><code>STEP_LANGUAGE</code></td><td><code>fr</code></td><td><code>fr</code> ou <code>en</code></td></tr>
+    <tr><td><code>VIDEO</code></td><td><code>retain-on-failure</code></td><td><code>off</code>, <code>on</code>, <code>retain-on-failure</code>, <code>on-first-retry</code></td></tr>
+    <tr><td><code>TRACE</code></td><td>selon CI ou local</td><td>valeurs de Playwright (<code>retain-on-first-failure</code>…)</td></tr>
+    <tr><td><code>KEEP_ALLURE_RESULTS</code></td><td><code>false</code></td><td>cumuler plusieurs commandes dans un même rapport</td></tr>
+    <tr><td><code>MIN_TESTS</code> / <code>ALLURE_MIN_TESTS</code></td><td><code>63</code></td><td>seuil de qualité des pipelines</td></tr>
+  </tbody>
+</table>
+
+<h2>B · Commandes</h2>
+<table>
+  <thead><tr><th style="width:36%">Commande (racine)</th><th>Rôle</th></tr></thead>
+  <tbody>
+    <tr><td><code>npm ci</code></td><td>installation exacte depuis le lockfile</td></tr>
+    <tr><td><code>npm run browsers:install</code></td><td>compile le harnais puis installe les navigateurs de <code>BROWSERS</code></td></tr>
+    <tr><td><code>npm run build</code></td><td>compile <code>@qa/core</code></td></tr>
+    <tr><td><code>npm test</code> · <code>test:web</code> · <code>test:api</code> · <code>test:hybrid</code> · <code>test:smoke</code></td><td>campagnes ; arguments de Playwright après <code>--</code></td></tr>
+    <tr><td><code>npm run test:api:buggy</code></td><td>suite API contre le serveur défectueux, sans contrôle</td></tr>
+    <tr><td><code>npm run test:sentinel</code></td><td>la suite attrape-t-elle les sept anomalies prévues ?</td></tr>
+    <tr><td><code>npm run test:demo-failure</code></td><td>échec de démonstration, pour voir un rapport d’échec</td></tr>
+    <tr><td><code>npm run check:traceability</code></td><td>datapools reliés à leurs spécifications</td></tr>
+    <tr><td><code>npm run lint</code> · <code>lint:fix</code> · <code>format</code> · <code>format:check</code> · <code>typecheck</code></td><td>qualité du code</td></tr>
+    <tr><td><code>npm run ci:verify</code></td><td>lint, format, types et traçabilité, comme la CI</td></tr>
+    <tr><td><code>npm run report</code> · <code>report:open</code></td><td>rapport Allure</td></tr>
+    <tr><td><code>npm run docs:pdf</code></td><td>régénère ce manuel (<code>docs/manuel/manuel-technique.pdf</code>)</td></tr>
+  </tbody>
+</table>
+
+<h2>C · Réglages des outils de qualité</h2>
+<table>
+  <thead><tr><th style="width:20%">Outil</th><th>Réglages notables</th></tr></thead>
+  <tbody>
+    <tr><td>TypeScript</td><td><code>strict</code>, <code>noUncheckedIndexedAccess</code>, <code>noImplicitOverride</code>, <code>isolatedModules</code> ; cible ES2022 ; décorateurs standard, sans <code>experimentalDecorators</code></td></tr>
+    <tr><td>ESLint</td><td>règles typées de typescript-eslint (<code>no-floating-promises</code>, <code>no-misused-promises</code>, imports de types en ligne) ; dans <code>tests/</code> : plugin Playwright, pas de condition, d’attente fixe, de <code>networkidle</code> ni de <code>force</code> ; dans <code>src/pages/</code> : ni <code>expect</code> ni <code>waitForTimeout</code></td></tr>
+    <tr><td>Prettier</td><td>120 colonnes, guillemets simples, virgules finales, fins de ligne LF</td></tr>
+    <tr><td>VS Code</td><td>formatage à l’enregistrement, correctifs ESLint, extension Playwright, lecture d’<code>AGENTS.md</code> par Copilot, serveur MCP dans <code>.vscode/mcp.json</code></td></tr>
+  </tbody>
+</table>
+
+<h2>D · Glossaire</h2>
+<table>
+  <thead><tr><th style="width:22%">Terme</th><th>Définition dans ce dépôt</th></tr></thead>
+  <tbody>
+    <tr><td>Harnais</td><td>le paquet <code>@qa/core</code> : mécanique de test générique, sans connaissance de l’application</td></tr>
+    <tr><td>Projet de test</td><td>un espace de travail de <code>projects/</code>, propre à une application</td></tr>
+    <tr><td>Scénario / cas</td><td>une fonctionnalité éprouvée (<code>SC-…</code>) et l’une de ses variantes (<code>TC-…</code>) ; un cas devient un test</td></tr>
+    <tr><td>Datapool</td><td>fichier JSON d’un scénario et de ses cas : données et résultats attendus, validés par Zod</td></tr>
+    <tr><td>Spécification</td><td>fichier <code>.scenario.md</code> : contexte métier et Gherkin en français</td></tr>
+    <tr><td>Fixture</td><td>ressource fournie à un test par Playwright (page, client d’API, Page Object), créée et détruite pour lui</td></tr>
+    <tr><td>Worker / shard</td><td>processus parallèle sur une machine / fraction de la campagne exécutée sur une machine de CI</td></tr>
+    <tr><td>Navigateur de référence</td><td>premier navigateur Chromium de <code>BROWSERS</code> (Edge en priorité), utilisé par les tests hybrides et les agents</td></tr>
+    <tr><td>Navigation privée</td><td>contexte éphémère par test et drapeau natif du navigateur ; prouvée par <code>SC-WEB-PRIVATE</code></td></tr>
+    <tr><td>Sentinelle</td><td>exécution de la suite API contre un serveur à anomalies connues, pour vérifier que la suite sait échouer</td></tr>
+    <tr><td>Seuil de qualité</td><td>contrôle final : aucun échec et un nombre minimal de tests</td></tr>
+    <tr><td>MCP</td><td><em>Model Context Protocol</em> : le serveur de Playwright qui donne aux agents IA un navigateur et un exécuteur de tests</td></tr>
+    <tr><td>Instable (<em>flaky</em>)</td><td>test échoué puis réussi à la relance ; signalé comme tel par Allure, à analyser</td></tr>
+  </tbody>
+</table>
+</section>
