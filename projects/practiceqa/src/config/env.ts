@@ -58,6 +58,8 @@ export const env = defineEnv({
   WORKERS: z
     .string()
     .regex(/^\d+%?$/, 'nombre de workers (ex. 4) ou pourcentage des cœurs (ex. 50%)')
+    /* Playwright exige un nombre, ou une chaîne en « % » : « 4 » lu dans l'environnement devient 4. */
+    .transform((value) => (value.endsWith('%') ? value : Number(value)))
     .optional(),
   RETRIES: z.coerce.number().int().min(0).max(3).optional(),
   /** Active les cas de démonstration d'échec (tag @demo-failure), exclus par défaut. */
