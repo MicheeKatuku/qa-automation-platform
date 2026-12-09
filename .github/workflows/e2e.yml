@@ -35,8 +35,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -50,8 +50,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -84,8 +84,8 @@ jobs:
       PQA_KEY: ${{ secrets.PQA_KEY }}
       PQA_STUDENT_PASSWORD: ${{ secrets.PQA_STUDENT_PASSWORD }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/cache@v4
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
         with:
           path: ~/.npm
           key: npm-${{ hashFiles('package-lock.json') }}
@@ -99,14 +99,14 @@ jobs:
         run: npx playwright test --shard=${{ matrix.shard }}/${{ strategy.job-total }} ${GREP:+--grep "$GREP"}
       - name: Résultats Allure du shard
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: allure-results-${{ matrix.shard }}
           path: projects/practiceqa/allure-results
           retention-days: 7
       - name: Rapport blob du shard
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: blob-report-${{ matrix.shard }}
           path: projects/practiceqa/reports/blob
@@ -122,26 +122,26 @@ jobs:
       # Garde-fou contre une campagne vide (filtre ou shard mal configuré) ; ignoré si un filtre est demandé.
       MIN_TESTS: ${{ inputs.grep && '1' || vars.ALLURE_MIN_TESTS || '63' }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       - name: Fusion des résultats Allure des shards
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: allure-results-*
           path: projects/practiceqa/allure-results
           merge-multiple: true
       - name: Fusion des rapports blob des shards
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: blob-report-*
           path: projects/practiceqa/reports/blob
           merge-multiple: true
       - name: Historique Allure (tendances, tests instables)
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: projects/practiceqa/allure-history
           key: allure-history-${{ github.ref_name }}-${{ github.run_id }}
@@ -159,14 +159,14 @@ jobs:
         run: npx allure quality-gate ./allure-results --max-failures 0 --min-tests-count "$MIN_TESTS"
       - name: Rapport Allure (artefact)
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: allure-report
           path: projects/practiceqa/allure-report
           retention-days: 30
       - name: Rapport HTML Playwright (artefact)
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-html-report
           path: projects/practiceqa/reports/playwright-html
@@ -174,7 +174,7 @@ jobs:
       - name: Préparation de la publication GitHub Pages
         # Publication volontaire (variable de dépôt) : sur un dépôt privé, un site Pages peut être public.
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' && vars.PUBLISH_REPORT_TO_PAGES == 'true' }}
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: projects/practiceqa/allure-report
 
@@ -191,4 +191,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
