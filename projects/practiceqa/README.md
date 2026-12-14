@@ -36,6 +36,7 @@ documente. Les principales :
 | --------------------------------------- | -------------------------------------- | -------------------------------------------------------------------- |
 | `BASE_URL`                              | `https://www.practiceqaautomation.com` | site sous test                                                       |
 | `PQA_KEY`                               | —                                      | clé d'agent IA du site, envoyée uniquement à son origine             |
+| `PQA_DATABASE_PATH`                     | base de référence en mémoire           | base SQLite des contrôles UI / base de données, en lecture seule     |
 | `BROWSERS`                              | `edge`                                 | projets Web générés, dans l'ordre Edge → Chromium → Firefox → Safari |
 | `PRIVATE_BROWSING`                      | `true`                                 | drapeaux natifs de navigation privée (diagnostic : `false`)          |
 | `WORKERS`, `RETRIES`                    | 50 % des cœurs et 1 en CI              | parallélisme, relances                                               |

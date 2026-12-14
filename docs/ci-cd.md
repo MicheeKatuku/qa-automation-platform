@@ -77,7 +77,7 @@ s'exécute en quelques secondes. Elle vérifie que la suite _sait encore échoue
 | -------------------------------- | ---------------------------------------------- | --------------------------------------------------- |
 | `BROWSERS`                       | `edge` (nuit : `edge,chromium,firefox,safari`) | projets Web générés, Edge toujours en premier       |
 | `GREP`                           | vide                                           | filtre : `@smoke`, `TC-LOGIN-003`, `SC-API-ORDERS`… |
-| `MIN_TESTS` / `ALLURE_MIN_TESTS` | `63`                                           | seuil minimal de tests (1 si un filtre est donné)   |
+| `MIN_TESTS` / `ALLURE_MIN_TESTS` | `64`                                           | seuil minimal de tests (1 si un filtre est donné)   |
 | `PUBLISH_REPORT_TO_PAGES`        | non défini                                     | publie le rapport (branche principale)              |
 
 Le parallélisme se règle à deux niveaux : le **nombre de shards** dans le fichier de pipeline, et le

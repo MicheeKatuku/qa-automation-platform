@@ -101,7 +101,7 @@ pipeline {
         dir('projects/practiceqa') {
           sh 'npm run report'
           sh '''
-            MIN_TESTS=63; [ -n "$GREP" ] && MIN_TESTS=1
+            MIN_TESTS=64; [ -n "$GREP" ] && MIN_TESTS=1
             npx allure quality-gate ./allure-results --max-failures 0 --min-tests-count "$MIN_TESTS"
           '''
         }

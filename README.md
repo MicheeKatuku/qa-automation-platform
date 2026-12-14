@@ -101,7 +101,7 @@ docs/                          documentation détaillée
 | API     | authentification, catalogue (recherche, tri, pagination), administration, contrôle d'accès, commandes         | 38  | contrats stricts, BOLA, exposition de données, idempotence          |
 | Hybride | produit créé par l'API puis vu dans la console Web ; commande passée dans la console puis contrôlée par l'API | 4   | deux canaux dans un même test                                       |
 
-Résultats de référence : 63 tests verts par campagne d'un navigateur (Edge par défaut), 126 avec les
+Résultats de référence : 64 tests verts par campagne d'un navigateur (Edge par défaut), 130 avec les
 quatre navigateurs ; la suite API s'exécute en environ 1,5 s avec
 4 workers. En mode `buggy`, la sentinelle confirme que **7 anomalies sur 8** sont détectées, chacune par
 le cas prévu. La huitième (expiration des jetons) est documentée comme non couverte.

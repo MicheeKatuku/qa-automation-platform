@@ -112,7 +112,7 @@ npm run test:sentinel &amp;&amp; npm run ci:verify</code></pre></li>
 <ol class="steps">
   <li>Identifier le groupe et le type de montée (correctif, mineure, majeure). Une montée majeure se lit avec ses notes de
     version, sans exception.</li>
-  <li>Laisser la CI s’exécuter : qualité, sentinelle, 63 tests, seuil. Un échec de <code>lint</code> après une montée de
+  <li>Laisser la CI s’exécuter : qualité, sentinelle, 64 tests, seuil. Un échec de <code>lint</code> après une montée de
     <code>lint-format</code> se corrige dans la même branche, sans désactiver la règle par réflexe.</li>
   <li>Pour <code>@types/node</code> ou TypeScript, vérifier la compatibilité avec Node 22 et typescript-eslint ; refuser
     (fermer la pull request) une montée qui ne correspond pas au Node exécuté.</li>
@@ -148,8 +148,8 @@ npm run test:sentinel &amp;&amp; npm run ci:verify</code></pre></li>
 <h2>Procédure F — quand le nombre de tests change</h2>
 <p>Ajouter un cas, un scénario ou un navigateur par défaut change le nombre de tests attendus par le seuil de
   qualité. Mettre à jour la valeur dans les quatre pipelines (<code>MIN_TESTS</code> par défaut de <code>e2e.yml</code>,
-  variable <code>MIN_TESTS</code> de <code>.gitlab-ci.yml</code>, <code>MIN_TESTS=63</code> du <code>Jenkinsfile</code> et
+  variable <code>MIN_TESTS</code> de <code>.gitlab-ci.yml</code>, <code>MIN_TESTS=64</code> du <code>Jenkinsfile</code> et
   d’<code>azure-pipelines.yml</code>), puis les chiffres de référence du <code>README.md</code>, de
   <code>docs/rapports-allure.md</code> et de <code>docs/tracabilite.md</code>. La commande suivante donne le nombre exact :</p>
-<pre><code>npx playwright test --list -c projects/practiceqa | tail -1      <span class="c"># « Total: 63 tests in 10 files »</span></code></pre>
+<pre><code>npx playwright test --list -c projects/practiceqa | tail -1      <span class="c"># « Total: 64 tests in 10 files »</span></code></pre>
 </section>

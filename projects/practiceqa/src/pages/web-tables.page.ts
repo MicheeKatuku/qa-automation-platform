@@ -52,6 +52,10 @@ export class WebTablesPage extends SitePage {
   @step('Lire les identifiants employés affichés')
   async selectedUserIds(): Promise<string[]> {
     const text = await this.selectedUsers.textContent();
-    return (text ?? '').replace(/^Selected:\s*/, '').split(',').map((id) => id.trim()).filter(Boolean);
+    return (text ?? '')
+      .replace(/^Selected:\s*/, '')
+      .split(',')
+      .map((id) => id.trim())
+      .filter(Boolean);
   }
 }

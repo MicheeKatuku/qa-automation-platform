@@ -3,6 +3,7 @@
 > Datapools : [`web-tables-selection`](../../datapool/web/web-tables-selection.datapool.json) ·
 > [`web-tables-sorting`](../../datapool/web/web-tables-sorting.datapool.json) ·
 > Spec : [`tests/web/web-tables.spec.ts`](../../tests/web/web-tables.spec.ts) ·
+> Base de référence : [`practiceqa.sql`](../../datapool/files/practiceqa.sql) ·
 > Page : <https://www.practiceqaautomation.com/elements/web-tables>
 
 ## Contexte
@@ -33,13 +34,13 @@ Fonctionnalité: Manipuler un tableau de données
       | TC-TABLE-SEL-002 | Farah Siddiqui, puis Ananya Iyer      | Selected: EMP-1043, EMP-1041 |
       | TC-TABLE-SEL-003 | QA Engineering et Pune (même ligne)   | Selected: EMP-1046           |
 
-  Plan du scénario: Vérifier que l'identifiant affiché correspond à la base de données
+  Plan du scénario: Vérifier que l'identifiant affiché est celui enregistré en base
     Quand il coche la ligne contenant « <critère> »
-    Alors le récapitulatif affiche « <identifiant écran> »
-    Et l'identifiant lu en base pour « <critère> » est égal à « <identifiant écran> »
+    Alors le récapitulatif affiche « <sélection> »
+    Et l'identifiant lu en base pour « <critère> » est celui affiché
 
     Exemples:
-      | cas              | critère         | identifiant écran  |
+      | cas              | critère        | sélection          |
       | TC-TABLE-SEL-004 | Farah Siddiqui | Selected: EMP-1043 |
 
   Plan du scénario: Trier les commandes selon une colonne
@@ -63,7 +64,7 @@ Fonctionnalité: Manipuler un tableau de données
 | TC-TABLE-SEL-001  | Sélection d'un employé par son nom                             | normal (@smoke)   |
 | TC-TABLE-SEL-002  | Sélection de deux employés : l'ordre de sélection est conservé | normal            |
 | TC-TABLE-SEL-003  | Sélection par équipe et ville combinées                        | minor             |
-| TC-TABLE-SEL-004  | Concordance de l'identifiant affiché avec la base de données  | critical |
+| TC-TABLE-SEL-004  | Concordance de l'identifiant affiché avec la base de données   | critical          |
 | TC-TABLE-SORT-001 | Identifiants triés en ordre naturel croissant                  | critical (@smoke) |
 | TC-TABLE-SORT-002 | Identifiants triés en ordre naturel décroissant                | normal            |
 | TC-TABLE-SORT-003 | Montants triés numériquement, croissant                        | critical          |
@@ -83,5 +84,10 @@ Fonctionnalité: Manipuler un tableau de données
   restreint la même ligne. C'est ce qui permet le cas combiné « équipe + ville ».
 - Le nombre de clics vient du datapool (1 = croissant, 2 = décroissant) : le test ne contient aucune
   logique de tri, il compare l'état affiché et les premières lignes.
-- TC-TABLE-SEL-004 utilise SQLite via `PQA_DATABASE_PATH`. La table, les colonnes et le nom de l'employé
-  sont déclarés dans le datapool; les identifiants SQL sont validés avant la requête.
+- TC-TABLE-SEL-004 compare l'écran à une base SQLite. Sans `PQA_DATABASE_PATH`, la fixture `sqliteData`
+  recrée en mémoire la base de référence `datapool/files/practiceqa.sql` (relevé du tableau du site) : la CI
+  exécute donc le contrôle sans base externe. Avec `PQA_DATABASE_PATH`, le fichier désigné est ouvert en
+  lecture seule ; un chemin erroné échoue au lieu de créer une base vide.
+- La table, les colonnes et le nom de l'employé viennent du datapool (bloc `data.database`). Le nom passe en
+  paramètre de la requête ; la table et les colonnes, qui ne le peuvent pas, sont refusées si elles sortent du
+  format d'un identifiant SQL. La recherche doit trouver exactement une ligne, sinon le cas échoue.

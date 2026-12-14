@@ -9,7 +9,7 @@
 ├── playwright.config.ts      <span class="c">projets Playwright, reporters, délais, navigateurs</span>
 ├── allurerc.mjs              <span class="c">rapport Allure 3 : français, epic → feature → story, 20 campagnes d’historique</span>
 ├── scenarios/{web,api,hybrid}/*.scenario.md   <span class="c">9 spécifications Gherkin</span>
-├── datapool/{web,api,hybrid}/*.datapool.json  <span class="c">12 scénarios, 64 cas</span> · datapool/files/avatar.png
+├── datapool/{web,api,hybrid}/*.datapool.json  <span class="c">12 scénarios, 65 cas</span> · datapool/files/{avatar.png,practiceqa.sql}
 ├── src/
 │   ├── config/env.ts         <span class="c">variables du projet (defineEnv)</span>
 │   ├── datapool/             <span class="c">schemas.ts : forme des cas · index.ts : loadDatapool, datapoolFile</span>
@@ -53,6 +53,7 @@
   <tbody>
     <tr><td><code>context</code></td><td>test</td><td>surcharge : si <code>PQA_KEY</code> est défini, ajoute <code>x-pqa-key</code> aux seules requêtes vers le site</td></tr>
     <tr><td><code>loginPage</code>, <code>practiceFormPage</code>, <code>webTablesPage</code></td><td>test</td><td>Page Objects construits sur la <code>page</code> du test</td></tr>
+    <tr><td><code>sqliteData</code></td><td>test</td><td>base SQLite des contrôles UI / base de données : le fichier <code>PQA_DATABASE_PATH</code> en lecture seule, sinon la base de référence <code>datapool/files/practiceqa.sql</code> recréée en mémoire</td></tr>
     <tr><td><code>apiConsolePage</code></td><td>test</td><td>sur un moteur Chromium (Edge, Chromium), accorde d’abord la permission <code>local-network-access</code> à l’origine du site</td></tr>
     <tr><td><code>practiceApiServer</code></td><td><strong>worker</strong></td><td>démarre la Practice API sur un port libre (ou se branche sur <code>PRACTICE_API_URL</code>) ; arrêtée en fin de worker</td></tr>
     <tr><td><code>practiceApi</code></td><td>test</td><td>client anonyme ; réinitialise le serveur avant chaque test quand il est isolé</td></tr>
@@ -114,7 +115,7 @@
     <tr><td><code>SC-HYB-ORDER</code></td><td>hybrid</td><td>2</td><td>commande passée dans la console, contrôlée par l’API</td></tr>
   </tbody>
 </table>
-<p>Soixante-quatre cas moins le cas de démonstration donnent les 63 tests d’une campagne Edge : 21 Web, 38 API,
+<p>Soixante-cinq cas moins le cas de démonstration donnent les 64 tests d’une campagne Edge : 22 Web, 38 API,
   4 hybrides. Chaque scénario renvoie à sa spécification Gherkin (<code>scenario.specification</code>) et le script
   de traçabilité vérifie que cette spécification cite le scénario et <em>chacun</em> de ses cas.</p>
 

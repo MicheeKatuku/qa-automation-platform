@@ -6,7 +6,7 @@ import { ApiConsolePage } from '../pages/api-console.page';
 import { LoginFormPage } from '../pages/login-form.page';
 import { PracticeFormPage } from '../pages/practice-form.page';
 import { WebTablesPage } from '../pages/web-tables.page';
-import type { Actor } from '../datapool/schemas';
+import { datapoolFile, type Actor } from '../datapool';
 import { accounts } from '../support/accounts';
 import { sharedPracticeApi, startPracticeApi, type PracticeApiServer } from '../support/practice-api-server';
 import { SqliteData } from '../support/sqlite-data';
@@ -48,9 +48,15 @@ export const test = coreTest.extend<PageFixtures & ApiFixtures & DatabaseFixture
   loginPage: async ({ page }, use) => use(new LoginFormPage(page)),
   practiceFormPage: async ({ page }, use) => use(new PracticeFormPage(page)),
   webTablesPage: async ({ page }, use) => use(new WebTablesPage(page)),
+  /*
+   * Base des contrôles croisés UI / base de données : le fichier PQA_DATABASE_PATH s'il est défini (lecture seule),
+   * sinon la base de référence versionnée datapool/files/practiceqa.sql, recréée en mémoire pour chaque test.
+   * Ainsi la CI, qui n'a pas de base, exécute le contrôle comme un poste local.
+   */
   sqliteData: async ({}, use) => {
-    if (!env.PQA_DATABASE_PATH) throw new Error('PQA_DATABASE_PATH est obligatoire pour les cas UI/base de données');
-    const sqliteData = new SqliteData(env.PQA_DATABASE_PATH);
+    const sqliteData = env.PQA_DATABASE_PATH
+      ? SqliteData.openFile(env.PQA_DATABASE_PATH)
+      : SqliteData.fromScript(datapoolFile('files/practiceqa.sql'));
     await use(sqliteData);
     sqliteData.close();
   },

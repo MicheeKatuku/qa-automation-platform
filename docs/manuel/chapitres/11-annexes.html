@@ -12,6 +12,7 @@
     <tr><td colspan="3"><strong>Application et données</strong></td></tr>
     <tr><td><code>BASE_URL</code></td><td>site public</td><td>application testée</td></tr>
     <tr><td><code>PQA_KEY</code></td><td>—</td><td>clé <code>x-pqa-key</code> des agents IA, envoyée au seul domaine du site</td></tr>
+    <tr><td><code>PQA_DATABASE_PATH</code></td><td>—</td><td>fichier SQLite des contrôles UI / base de données, ouvert en lecture seule ; absent, la base de référence <code>datapool/files/practiceqa.sql</code> est chargée en mémoire</td></tr>
     <tr><td><code>PQA_STUDENT_PASSWORD</code></td><td><code>Password123</code></td><td>mot de passe du compte de démonstration (jeton du datapool de connexion)</td></tr>
     <tr><td><code>PRACTICE_API_URL</code></td><td>—</td><td>API partagée déjà démarrée ; absente, un serveur local par worker</td></tr>
     <tr><td><code>PRACTICE_API_MODE</code></td><td><code>clean</code></td><td><code>buggy</code> active les huit anomalies</td></tr>
@@ -34,7 +35,7 @@
     <tr><td><code>VIDEO</code></td><td><code>retain-on-failure</code></td><td><code>off</code>, <code>on</code>, <code>retain-on-failure</code>, <code>on-first-retry</code></td></tr>
     <tr><td><code>TRACE</code></td><td>selon CI ou local</td><td>valeurs de Playwright (<code>retain-on-first-failure</code>…)</td></tr>
     <tr><td><code>KEEP_ALLURE_RESULTS</code></td><td><code>false</code></td><td>cumuler plusieurs commandes dans un même rapport</td></tr>
-    <tr><td><code>MIN_TESTS</code> / <code>ALLURE_MIN_TESTS</code></td><td><code>63</code></td><td>seuil de qualité des pipelines</td></tr>
+    <tr><td><code>MIN_TESTS</code> / <code>ALLURE_MIN_TESTS</code></td><td><code>64</code></td><td>seuil de qualité des pipelines</td></tr>
   </tbody>
 </table>
 

@@ -23,7 +23,7 @@ variables:
   # nocturne : edge,chromium,firefox,safari.
   BROWSERS: edge
   GREP: ''
-  MIN_TESTS: '63'
+  MIN_TESTS: '64'
   npm_config_cache: $CI_PROJECT_DIR/.npm
 
 default:
