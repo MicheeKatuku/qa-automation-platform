@@ -67,7 +67,7 @@ jobs:
     container:
       # Image officielle : navigateurs et dépendances système déjà installés.
       # Sa version DOIT suivre celle de @playwright/test (Dependabot ne la met pas à jour seul).
-      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
       options: --ipc=host
     strategy:
       fail-fast: false

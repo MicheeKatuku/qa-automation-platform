@@ -35,7 +35,7 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@playwright/test": "1.65.2",
+    "@playwright/test": "1.66.0",
     "@types/node": "^22.20.7",
     "allure": "^3.33.0",
     "allure-js-commons": "^3.16.0",

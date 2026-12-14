@@ -42,7 +42,7 @@ flowchart LR
 
 **Image officielle Playwright.** Elle contient les navigateurs et leurs dépendances système dans la
 version exacte attendue par `@playwright/test`. Le temps d'installation disparaît, et le résultat ne
-dépend plus de la machine. Contrepartie : la version de l'image (`v1.65.2-noble`) doit être mise à jour
+dépend plus de la machine. Contrepartie : la version de l'image (`v1.66.0-noble`) doit être mise à jour
 **en même temps** que le paquet npm. Dependabot regroupe les mises à jour Playwright pour faciliter ce
 geste, mais ne modifie pas l'étiquette de l'image.
 

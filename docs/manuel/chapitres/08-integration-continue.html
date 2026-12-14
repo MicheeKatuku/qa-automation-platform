@@ -64,8 +64,8 @@
   droits root et ne peuvent pas lancer <code>apt</code> : il construit une fois l’image
   <code>ci/playwright-edge.Dockerfile</code>, qui ajoute Edge à l’image officielle, puis la garde en cache.</p>
 <pre><code><span class="c"># ci/playwright-edge.Dockerfile</span>
-FROM mcr.microsoft.com/playwright:v1.65.2-noble
-RUN npx --yes playwright@1.65.2 install msedge &amp;&amp; rm -rf /root/.npm</code></pre>
+FROM mcr.microsoft.com/playwright:v1.66.0-noble
+RUN npx --yes playwright@1.66.0 install msedge &amp;&amp; rm -rf /root/.npm</code></pre>
 
 <h2>Quand chaque campagne s’exécute</h2>
 <table>
