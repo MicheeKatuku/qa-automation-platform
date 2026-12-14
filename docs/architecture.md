@@ -188,8 +188,9 @@ trace (stockage local, cookie persistant, IndexedDB) écrite dans une fenêtre n
 une autre, ni après fermeture, ni en parallèle. Safari, enfin, est piloté par **WebKit**, son moteur :
 Playwright ne sait pas piloter Safari.app ; une recette sur un vrai Safari macOS reste manuelle.
 
-Les tests API n'ouvrent **aucun navigateur** : leurs fixtures n'utilisent que `request`. Ils s'exécutent
-en une à deux secondes pour 38 cas, ce qui en fait une suite de fumée idéale avant toute campagne Web.
+Les tests API n'ouvrent **aucun navigateur** : leurs fixtures n'utilisent que `request`. Les 39 cas
+s'exécutent en trois secondes environ, dont deux passées à attendre l'expiration réelle d'un jeton
+(TC-API-AUTH-009) : une suite de fumée idéale avant toute campagne Web.
 
 Un test hybride emploie chaque canal là où il excelle : l'API pour préparer un état et pour vérifier ce
 qui ne se voit pas (propriétaire d'une commande, persistance), le navigateur pour le parcours réel. Voir

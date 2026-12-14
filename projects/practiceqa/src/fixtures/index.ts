@@ -22,6 +22,11 @@ interface ApiFixtures {
   practiceApi: PracticeApi;
   /** Renvoie la Practice API vue par un acteur : anonyme, jeton invalide, ou compte authentifié. */
   actAs: (actor: Actor) => Promise<PracticeApi>;
+  /**
+   * Démarre, pour ce test seul, une Practice API dont les jetons vivent `seconds` secondes, dans le mode
+   * de la campagne (clean ou buggy). Le serveur du worker garde ses jetons de 900 s pour tous les autres tests.
+   */
+  practiceApiWithTokenTtl: (seconds: number) => Promise<PracticeApi>;
 }
 
 interface WorkerFixtures {
@@ -80,6 +85,21 @@ export const test = coreTest.extend<PageFixtures & ApiFixtures, WorkerFixtures>(
       if (actor === 'invalid-token') return practiceApi.withToken('0'.repeat(48));
       return practiceApi.signIn(accounts[actor]);
     });
+  },
+
+  /*
+   * Toujours un serveur local, même si PRACTICE_API_URL désigne un serveur partagé : la durée de vie des
+   * jetons ne se règle qu'au démarrage (--token-ttl). Arrêté à la fin du test, échec compris.
+   */
+  practiceApiWithTokenTtl: async ({ api }, use) => {
+    const started: PracticeApiServer[] = [];
+    await use(async (seconds) => {
+      const label = `jetons de ${seconds} s`;
+      const server = await startPracticeApi(env.PRACTICE_API_MODE, label, { tokenTtlSeconds: seconds });
+      started.push(server);
+      return new PracticeApi(api.create({ name: `Practice API (${label})`, baseURL: server.baseURL }));
+    });
+    await Promise.all(started.map((server) => server.stop()));
   },
 });
 

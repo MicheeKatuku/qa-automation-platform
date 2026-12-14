@@ -58,9 +58,9 @@ flowchart TB
    la production. Un mot de passe de test est un vrai mot de passe dès qu'il ouvre un vrai environnement.
 4. **Ne jamais exposer de secret aux PR venant de forks** (comportement par défaut de GitHub : le garder).
    Une PR externe exécute du code arbitraire dans le runner.
-5. **Étendre la couverture sécurité de l'API** : l'expiration des jetons (anomalie B7, non couverte),
-   la limitation de débit sur la connexion (environnement dédié uniquement), les en-têtes de sécurité
-   (`Content-Security-Policy`, `Strict-Transport-Security`) via un scénario `@security`.
+5. **Étendre la couverture sécurité de l'API** : la limitation de débit sur la connexion (environnement
+   dédié uniquement), les en-têtes de sécurité (`Content-Security-Policy`, `Strict-Transport-Security`)
+   via un scénario `@security`. L'expiration des jetons (anomalie B7) est couverte par `TC-API-AUTH-009`.
 6. **Durcir la revue du code généré par IA** : modèle de PR avec une case « code proposé par un agent,
    relu ligne à ligne », et `CODEOWNERS` sur `packages/core` et `.github/`.
 
@@ -72,7 +72,7 @@ flowchart TB
   test, serveur d'API par worker réinitialisé avant chaque test, données uniques (`${uniq}`).
 - **Deux niveaux de répartition** : workers sur une machine, shards sur plusieurs machines, fusion des
   résultats en un rapport unique.
-- **Pyramide respectée** : 38 tests API en 1 à 2 secondes, 16 tests Web, 4 tests hybrides. Les règles
+- **Pyramide respectée** : 39 tests API en 3 secondes environ, 16 tests Web, 4 tests hybrides. Les règles
   métier sont couvertes au niveau API ; le Web vérifie les parcours.
 
 ### 2.2 Recommandations
@@ -128,10 +128,9 @@ flowchart TB
 
 ## 4. Feuille de route proposée
 
-| Priorité | Action                                                                               | Effort      | Bénéfice                      |
-| -------- | ------------------------------------------------------------------------------------ | ----------- | ----------------------------- |
-| 1        | Épingler les actions par SHA ; activer la _push protection_                          | 1 h         | chaîne d'approvisionnement CI |
-| 1        | `CODEOWNERS` sur `packages/core` et `.github/` ; modèle de PR « code généré »        | 1 h         | revue du code IA              |
-| 2        | Cas `TC-API-AUTH-009` (jeton expiré, B7) après ajout d'une durée de vie configurable | ½ j         | trou de couverture sécurité   |
-| 2        | `--only-changed` + `@smoke` sur les PR, campagne complète la nuit                    | ½ j         | temps de retour développeur   |
-| 3        | Environnement de recette dédié pour la montée en charge Web                          | selon infra | scalabilité réelle            |
+| Priorité | Action                                                                        | Effort      | Bénéfice                      |
+| -------- | ----------------------------------------------------------------------------- | ----------- | ----------------------------- |
+| 1        | Épingler les actions par SHA ; activer la _push protection_                   | 1 h         | chaîne d'approvisionnement CI |
+| 1        | `CODEOWNERS` sur `packages/core` et `.github/` ; modèle de PR « code généré » | 1 h         | revue du code IA              |
+| 2        | `--only-changed` + `@smoke` sur les PR, campagne complète la nuit             | ½ j         | temps de retour développeur   |
+| 3        | Environnement de recette dédié pour la montée en charge Web                   | selon infra | scalabilité réelle            |

@@ -133,7 +133,7 @@ stages:
             workingDirectory: projects/practiceqa
             displayName: Génération du rapport Allure
           - script: |
-              MIN_TESTS=63; [ -n "$GREP" ] && MIN_TESTS=1
+              MIN_TESTS=64; [ -n "$GREP" ] && MIN_TESTS=1
               npx allure quality-gate ./allure-results --max-failures 0 --min-tests-count "$MIN_TESTS"
             workingDirectory: projects/practiceqa
             displayName: Seuil de qualité

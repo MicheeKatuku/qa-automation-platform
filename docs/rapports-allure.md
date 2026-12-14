@@ -90,7 +90,7 @@ et de diff d'images. Il est plus technique et moins orienté recette.
 En CI, après la fusion des shards :
 
 ```bash
-npx allure quality-gate ./allure-results --max-failures 0 --min-tests-count 63
+npx allure quality-gate ./allure-results --max-failures 0 --min-tests-count 64
 ```
 
 Le second seuil est le plus précieux. Une campagne **vide** (filtre `--grep` erroné, shard mal configuré,
@@ -114,12 +114,14 @@ soit attrapée **par le cas prévu** :
 | B4 · fuite de données sensibles       | TC-API-ACC-001                 |
 | B5 · commandes d'autrui visibles      | TC-API-ACC-005                 |
 | B6 · total de commande faux           | TC-API-ORD-001                 |
+| B7 · jeton expiré accepté             | TC-API-AUTH-009                |
 | B8 · tri décroissant inopérant        | TC-API-PRD-003                 |
 
 Si quelqu'un affaiblit une assertion ou rend un contrat permissif, la suite normale reste verte, mais la
 sentinelle échoue en nommant l'anomalie qui n'est plus détectée. C'est une forme légère de _test de
-mutation_, ciblée sur les défauts qui comptent. B7 (jeton expiré accepté) n'est pas couverte : voir
-[`scenarios/api/auth.scenario.md`](../projects/practiceqa/scenarios/api/auth.scenario.md).
+mutation_, ciblée sur les défauts qui comptent. B7 demande un montage particulier : un serveur dédié
+dont les jetons vivent 2 s, et une attente réelle de leur expiration, sans pause fixe (voir
+[`scenarios/api/auth.scenario.md`](../projects/practiceqa/scenarios/api/auth.scenario.md)).
 
 ## 6. Le rapport lu par une IA
 

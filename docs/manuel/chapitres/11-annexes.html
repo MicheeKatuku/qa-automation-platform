@@ -34,7 +34,7 @@
     <tr><td><code>VIDEO</code></td><td><code>retain-on-failure</code></td><td><code>off</code>, <code>on</code>, <code>retain-on-failure</code>, <code>on-first-retry</code></td></tr>
     <tr><td><code>TRACE</code></td><td>selon CI ou local</td><td>valeurs de Playwright (<code>retain-on-first-failure</code>…)</td></tr>
     <tr><td><code>KEEP_ALLURE_RESULTS</code></td><td><code>false</code></td><td>cumuler plusieurs commandes dans un même rapport</td></tr>
-    <tr><td><code>MIN_TESTS</code> / <code>ALLURE_MIN_TESTS</code></td><td><code>63</code></td><td>seuil de qualité des pipelines</td></tr>
+    <tr><td><code>MIN_TESTS</code> / <code>ALLURE_MIN_TESTS</code></td><td><code>64</code></td><td>seuil de qualité des pipelines</td></tr>
   </tbody>
 </table>
 
@@ -47,7 +47,7 @@
     <tr><td><code>npm run build</code></td><td>compile <code>@qa/core</code></td></tr>
     <tr><td><code>npm test</code> · <code>test:web</code> · <code>test:api</code> · <code>test:hybrid</code> · <code>test:smoke</code></td><td>campagnes ; arguments de Playwright après <code>--</code></td></tr>
     <tr><td><code>npm run test:api:buggy</code></td><td>suite API contre le serveur défectueux, sans contrôle</td></tr>
-    <tr><td><code>npm run test:sentinel</code></td><td>la suite attrape-t-elle les sept anomalies prévues ?</td></tr>
+    <tr><td><code>npm run test:sentinel</code></td><td>la suite attrape-t-elle les huit anomalies prévues ?</td></tr>
     <tr><td><code>npm run test:demo-failure</code></td><td>échec de démonstration, pour voir un rapport d’échec</td></tr>
     <tr><td><code>npm run check:traceability</code></td><td>datapools reliés à leurs spécifications</td></tr>
     <tr><td><code>npm run lint</code> · <code>lint:fix</code> · <code>format</code> · <code>format:check</code> · <code>typecheck</code></td><td>qualité du code</td></tr>

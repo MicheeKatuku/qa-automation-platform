@@ -72,6 +72,14 @@
       "tags": ["@negative"],
       "data": { "rawBody": "{\"username\": \"ravi\", ", "contentType": "application/json" },
       "expected": { "status": 400, "errorCode": "INVALID_JSON" }
+    },
+    {
+      "id": "TC-API-AUTH-009",
+      "title": "Jeton expiré refusé par /api/auth/me : 401 TOKEN_EXPIRED",
+      "severity": "critical",
+      "tags": ["@negative", "@security"],
+      "data": { "username": "ravi", "password": "${env:PRACTICE_API_RAVI_PASSWORD:-Ravi@123}", "tokenTtl": 2 },
+      "expected": { "status": 401, "errorCode": "TOKEN_EXPIRED" }
     }
   ]
 }

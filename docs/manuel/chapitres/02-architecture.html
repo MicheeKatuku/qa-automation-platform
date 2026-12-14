@@ -152,8 +152,8 @@
   </tbody>
 </table>
 <p>Les tests API n’ouvrent aucun navigateur : leurs fixtures n’utilisent que le contexte <code>request</code>
-  de Playwright. Les 38 cas s’exécutent en une à deux secondes, ce qui en fait une suite de fumée idéale
-  avant toute campagne Web. Un test hybride emploie chaque canal là où il excelle : l’API pour préparer un état
+  de Playwright. Les 39 cas s’exécutent en trois secondes environ, dont deux passées à attendre l’expiration
+  réelle d’un jeton (<code>TC-API-AUTH-009</code>) : une suite de fumée idéale avant toute campagne Web. Un test hybride emploie chaque canal là où il excelle : l’API pour préparer un état
   et vérifier ce qui ne se voit pas (propriétaire d’une commande, persistance), le navigateur pour le
   parcours réel de l’utilisateur.</p>
 

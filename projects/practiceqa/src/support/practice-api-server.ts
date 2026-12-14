@@ -38,9 +38,22 @@ export function verifyPracticeApiScript(): void {
   }
 }
 
+export interface PracticeApiOptions {
+  /**
+   * Durée de vie des jetons, en secondes entières ≥ 1 (option --token-ttl du serveur, 900 par défaut).
+   * Une valeur courte rend l'expiration observable en quelques secondes.
+   */
+  tokenTtlSeconds?: number;
+}
+
 /** Démarre un serveur dédié sur un port libre (nouvelle tentative si le port vient d'être pris). */
-export async function startPracticeApi(mode: PracticeApiMode, label: string): Promise<PracticeApiServer> {
+export async function startPracticeApi(
+  mode: PracticeApiMode,
+  label: string,
+  options: PracticeApiOptions = {},
+): Promise<PracticeApiServer> {
   verifyPracticeApiScript();
+  const ttl = options.tokenTtlSeconds === undefined ? [] : [`--token-ttl=${options.tokenTtlSeconds}`];
   let lastError: unknown;
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     const port = await findFreePort();
@@ -48,7 +61,7 @@ export async function startPracticeApi(mode: PracticeApiMode, label: string): Pr
       const service = await LocalService.start({
         name: `Practice API (${label})`,
         command: process.execPath,
-        args: [PRACTICE_API_SCRIPT, `--port=${port}`, '--quiet', ...(mode === 'buggy' ? ['--buggy'] : [])],
+        args: [PRACTICE_API_SCRIPT, `--port=${port}`, '--quiet', ...(mode === 'buggy' ? ['--buggy'] : []), ...ttl],
         healthUrl: `http://127.0.0.1:${port}/api/health`,
       });
       return { baseURL: `http://127.0.0.1:${port}`, port, isolated: true, mode, stop: () => service.stop() };

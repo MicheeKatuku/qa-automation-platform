@@ -95,16 +95,16 @@ docs/                          documentation détaillée
 
 ## Ce que couvre la campagne
 
-| Couche  | Scénarios                                                                                                     | Cas | Points notables                                                     |
-| ------- | ------------------------------------------------------------------------------------------------------------- | --- | ------------------------------------------------------------------- |
-| Web     | connexion, formulaire d'inscription, sélection et tri dans un tableau ; navigation privée (socle)             | 21  | téléversement de fichier, tri naturel, dates, traces entre fenêtres |
-| API     | authentification, catalogue (recherche, tri, pagination), administration, contrôle d'accès, commandes         | 38  | contrats stricts, BOLA, exposition de données, idempotence          |
-| Hybride | produit créé par l'API puis vu dans la console Web ; commande passée dans la console puis contrôlée par l'API | 4   | deux canaux dans un même test                                       |
+| Couche  | Scénarios                                                                                                     | Cas | Points notables                                                                   |
+| ------- | ------------------------------------------------------------------------------------------------------------- | --- | --------------------------------------------------------------------------------- |
+| Web     | connexion, formulaire d'inscription, sélection et tri dans un tableau ; navigation privée (socle)             | 21  | téléversement de fichier, tri naturel, dates, traces entre fenêtres               |
+| API     | authentification, catalogue (recherche, tri, pagination), administration, contrôle d'accès, commandes         | 39  | contrats stricts, BOLA, exposition de données, idempotence, expiration des jetons |
+| Hybride | produit créé par l'API puis vu dans la console Web ; commande passée dans la console puis contrôlée par l'API | 4   | deux canaux dans un même test                                                     |
 
-Résultats de référence : 63 tests verts par campagne d'un navigateur (Edge par défaut), 126 avec les
-quatre navigateurs ; la suite API s'exécute en environ 1,5 s avec
-4 workers. En mode `buggy`, la sentinelle confirme que **7 anomalies sur 8** sont détectées, chacune par
-le cas prévu. La huitième (expiration des jetons) est documentée comme non couverte.
+Résultats de référence : 64 tests par campagne d'un navigateur (Edge par défaut), 127 avec les
+quatre navigateurs ; la suite API s'exécute en environ 3 s avec 4 workers, dont 2 s d'attente réelle
+pour vérifier qu'un jeton expiré est refusé. En mode `buggy`, la sentinelle confirme que **les 8
+anomalies** sont détectées, chacune par le cas prévu.
 
 ## Rapport Allure
 

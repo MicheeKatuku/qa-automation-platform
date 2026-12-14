@@ -9,7 +9,7 @@ que la syntaxe, jamais la logique de la campagne.
 flowchart LR
   subgraph V["1 · Vérification (parallèle)"]
     Q["Qualité<br/>lint · format · types<br/>traçabilité · npm audit (high)"]
-    S["Sentinelle<br/>mode buggy :<br/>7 anomalies détectées ?"]
+    S["Sentinelle<br/>mode buggy :<br/>8 anomalies détectées ?"]
   end
   subgraph T["2 · Tests (4 shards en parallèle)"]
     T1["shard 1/4"]
@@ -77,7 +77,7 @@ s'exécute en quelques secondes. Elle vérifie que la suite _sait encore échoue
 | -------------------------------- | ---------------------------------------------- | --------------------------------------------------- |
 | `BROWSERS`                       | `edge` (nuit : `edge,chromium,firefox,safari`) | projets Web générés, Edge toujours en premier       |
 | `GREP`                           | vide                                           | filtre : `@smoke`, `TC-LOGIN-003`, `SC-API-ORDERS`… |
-| `MIN_TESTS` / `ALLURE_MIN_TESTS` | `63`                                           | seuil minimal de tests (1 si un filtre est donné)   |
+| `MIN_TESTS` / `ALLURE_MIN_TESTS` | `64`                                           | seuil minimal de tests (1 si un filtre est donné)   |
 | `PUBLISH_REPORT_TO_PAGES`        | non défini                                     | publie le rapport (branche principale)              |
 
 Le parallélisme se règle à deux niveaux : le **nombre de shards** dans le fichier de pipeline, et le

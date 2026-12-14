@@ -120,7 +120,7 @@ jobs:
     timeout-minutes: 15
     env:
       # Garde-fou contre une campagne vide (filtre ou shard mal configuré) ; ignoré si un filtre est demandé.
-      MIN_TESTS: ${{ inputs.grep && '1' || vars.ALLURE_MIN_TESTS || '63' }}
+      MIN_TESTS: ${{ inputs.grep && '1' || vars.ALLURE_MIN_TESTS || '64' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

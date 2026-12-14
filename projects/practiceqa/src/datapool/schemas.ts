@@ -101,6 +101,9 @@ export type TableSortCase = z.infer<typeof TableSortCase>;
 /** Cas d'authentification envoyant un corps brut (non JSON ou JSON invalide). */
 export type RawBodyAuthCase = ApiAuthCase & { data: { rawBody: string; contentType: string } };
 
+/** Cas d'expiration : connexion sur un serveur dédié aux jetons de courte durée, puis refus du jeton expiré. */
+export type TokenExpiryAuthCase = ApiAuthCase & { data: { username: string; password: string; tokenTtl: number } };
+
 export const ApiAuthCase = caseSchema(
   z
     .object({
@@ -109,6 +112,11 @@ export const ApiAuthCase = caseSchema(
       /** Corps brut envoyé tel quel (cas de corps non JSON ou mal formé). */
       rawBody: z.string().optional(),
       contentType: z.string().optional(),
+      /**
+       * Durée de vie des jetons, en secondes, d'un serveur démarré pour ce seul cas. Le test attend
+       * l'expiration réelle : au-delà de 10 s, il deviendrait lent sans rien prouver de plus.
+       */
+      tokenTtl: z.number().int().min(1).max(10).optional(),
     })
     .strict(),
   z

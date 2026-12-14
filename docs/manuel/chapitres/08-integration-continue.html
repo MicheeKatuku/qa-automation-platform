@@ -14,7 +14,7 @@
   <rect x="4" y="22" width="160" height="70" fill="#fff" stroke="#16181C"/>
   <text x="14" y="40" font-weight="700">Qualité</text><text x="14" y="56" fill="#50545A" font-size="9.5">lint · format · types</text><text x="14" y="70" fill="#50545A" font-size="9.5">traçabilité</text><text x="14" y="84" fill="#50545A" font-size="9.5">npm audit (high)</text>
   <rect x="4" y="104" width="160" height="70" fill="#16181C"/>
-  <text x="14" y="122" font-weight="700" fill="#F6F4EE">Sentinelle</text><text x="14" y="138" fill="#B9B3A6" font-size="9.5">API en mode buggy</text><text x="14" y="152" fill="#B9B3A6" font-size="9.5">7 anomalies attrapées ?</text><text x="14" y="166" fill="#B9B3A6" font-size="9.5">aucune page chargée</text>
+  <text x="14" y="122" font-weight="700" fill="#F6F4EE">Sentinelle</text><text x="14" y="138" fill="#B9B3A6" font-size="9.5">API en mode buggy</text><text x="14" y="152" fill="#B9B3A6" font-size="9.5">8 anomalies attrapées ?</text><text x="14" y="166" fill="#B9B3A6" font-size="9.5">aucune page chargée</text>
   <g stroke="#16181C" fill="#F3F0E9">
     <rect x="196" y="22" width="180" height="34"/><rect x="196" y="62" width="180" height="34"/><rect x="196" y="102" width="180" height="34"/><rect x="196" y="142" width="180" height="34"/>
   </g>
@@ -22,7 +22,7 @@
   <rect x="408" y="22" width="180" height="154" fill="#fff" stroke="#16181C"/>
   <text x="418" y="42" font-weight="700">Fusion</text><text x="418" y="58" fill="#50545A" font-size="9.5">allure-results + blob</text>
   <text x="418" y="84" font-weight="700">Rapports</text><text x="418" y="100" fill="#50545A" font-size="9.5">Allure (+ HTML Playwright)</text>
-  <text x="418" y="126" font-weight="700" fill="#D9472B">Seuil de qualité</text><text x="418" y="142" fill="#50545A" font-size="9.5">0 échec</text><text x="418" y="156" fill="#50545A" font-size="9.5">≥ 63 tests (1 si filtre)</text>
+  <text x="418" y="126" font-weight="700" fill="#D9472B">Seuil de qualité</text><text x="418" y="142" fill="#50545A" font-size="9.5">0 échec</text><text x="418" y="156" fill="#50545A" font-size="9.5">≥ 64 tests (1 si filtre)</text>
   <rect x="616" y="70" width="80" height="58" fill="#fff" stroke="#16181C" stroke-dasharray="4 3"/>
   <text x="624" y="92" font-weight="700">Pages</text><text x="624" y="108" fill="#50545A" font-size="9.5">sur option</text>
   <g stroke="#16181C" fill="none" marker-end="url(#a8)">
@@ -71,13 +71,13 @@ RUN npx --yes playwright@1.65.2 install msedge &amp;&amp; rm -rf /root/.npm</cod
 <table>
   <thead><tr><th style="width:24%">Événement</th><th style="width:28%">Navigateurs</th><th>Tests attendus</th></tr></thead>
   <tbody>
-    <tr><td>push, pull request</td><td>Edge</td><td>63 (21 Web + 38 API + 4 hybrides)</td></tr>
-    <tr><td>campagne de nuit (GitHub, Azure)</td><td>Edge, Chromium, Firefox, Safari</td><td>126 (21 × 4 + 38 + 4)</td></tr>
+    <tr><td>push, pull request</td><td>Edge</td><td>64 (21 Web + 39 API + 4 hybrides)</td></tr>
+    <tr><td>campagne de nuit (GitHub, Azure)</td><td>Edge, Chromium, Firefox, Safari</td><td>127 (21 × 4 + 39 + 4)</td></tr>
     <tr><td>lancement manuel</td><td>paramètre <code>browsers</code> / <code>BROWSERS</code></td><td>selon la liste et le filtre <code>grep</code></td></tr>
   </tbody>
 </table>
 <p>La configuration a été validée de bout en bout sur GitHub Actions, en lançant manuellement le workflow avec les
-  quatre navigateurs : 126 tests répartis en quatre shards (32, 32, 31, 31), 125 verts du premier coup et un vert à la
+  quatre navigateurs, avant l’ajout de <code>TC-API-AUTH-009</code> : 126 tests répartis en quatre shards (32, 32, 31, 31), 125 verts du premier coup et un vert à la
   relance, à cause d’une connexion réinitialisée par le site public. Le rapport classe ce cas « instable » : c’est
   exactement le rôle d’une relance unique, signalée, plutôt que de relances silencieuses.</p>
 
@@ -87,7 +87,7 @@ RUN npx --yes playwright@1.65.2 install msedge &amp;&amp; rm -rf /root/.npm</cod
   <tbody>
     <tr><td><code>BROWSERS</code></td><td><code>edge</code> ; nuit : les quatre</td><td>projets Web générés, Edge toujours en premier</td></tr>
     <tr><td><code>GREP</code></td><td>vide</td><td>filtre : <code>@smoke</code>, <code>TC-LOGIN-003</code>, <code>SC-API-ORDERS</code>…</td></tr>
-    <tr><td><code>MIN_TESTS</code> / <code>ALLURE_MIN_TESTS</code></td><td><code>63</code></td><td>seuil minimal de tests (1 si un filtre est donné)</td></tr>
+    <tr><td><code>MIN_TESTS</code> / <code>ALLURE_MIN_TESTS</code></td><td><code>64</code></td><td>seuil minimal de tests (1 si un filtre est donné)</td></tr>
     <tr><td><code>WORKERS</code></td><td>50 % des cœurs</td><td>parallélisme dans un shard</td></tr>
     <tr><td><code>PUBLISH_REPORT_TO_PAGES</code></td><td>non défini</td><td>publie le rapport depuis la branche principale</td></tr>
   </tbody>

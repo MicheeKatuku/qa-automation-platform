@@ -13,7 +13,10 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-/** Anomalie injectée → cas qui doivent échouer. B7 (jeton expiré) n'est pas couverte : voir scenarios/api/auth. */
+/**
+ * Anomalie injectée → cas qui doivent échouer. Les huit anomalies du mode buggy sont couvertes ; B7 l'est par un
+ * serveur dédié aux jetons de 2 s (fixture practiceApiWithTokenTtl), dont le cas attend l'expiration réelle.
+ */
 const EXPECTED_DETECTIONS = {
   B1: ['TC-API-ADM-001'],
   B2: ['TC-API-ADM-004', 'TC-API-ADM-005'],
@@ -21,6 +24,7 @@ const EXPECTED_DETECTIONS = {
   B4: ['TC-API-ACC-001'],
   B5: ['TC-API-ACC-005'],
   B6: ['TC-API-ORD-001'],
+  B7: ['TC-API-AUTH-009'],
   B8: ['TC-API-PRD-003'],
 };
 
