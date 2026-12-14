@@ -48,4 +48,10 @@ export class WebTablesPage extends SitePage {
   async visibleOrderIds(): Promise<string[]> {
     return this.sortRows.locator('td:first-child').allTextContents();
   }
+
+  @step('Lire les identifiants employés affichés')
+  async selectedUserIds(): Promise<string[]> {
+    const text = await this.selectedUsers.textContent();
+    return (text ?? '').replace(/^Selected:\s*/, '').split(',').map((id) => id.trim()).filter(Boolean);
+  }
 }

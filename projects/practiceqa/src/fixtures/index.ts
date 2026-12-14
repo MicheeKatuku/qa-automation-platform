@@ -9,6 +9,7 @@ import { WebTablesPage } from '../pages/web-tables.page';
 import type { Actor } from '../datapool/schemas';
 import { accounts } from '../support/accounts';
 import { sharedPracticeApi, startPracticeApi, type PracticeApiServer } from '../support/practice-api-server';
+import { SqliteData } from '../support/sqlite-data';
 
 interface PageFixtures {
   loginPage: LoginFormPage;
@@ -24,6 +25,10 @@ interface ApiFixtures {
   actAs: (actor: Actor) => Promise<PracticeApi>;
 }
 
+interface DatabaseFixtures {
+  sqliteData: SqliteData;
+}
+
 interface WorkerFixtures {
   /** Serveur Practice API du worker : démarré une fois, partagé par tous les tests de ce worker. */
   practiceApiServer: PracticeApiServer;
@@ -33,7 +38,7 @@ interface WorkerFixtures {
  * `test` du projet PracticeQA : le harnais @qa/core + les Page Objects + la Practice API.
  * Tous les tests du projet importent `test` et `expect` depuis ce fichier, et nulle part ailleurs.
  */
-export const test = coreTest.extend<PageFixtures & ApiFixtures, WorkerFixtures>({
+export const test = coreTest.extend<PageFixtures & ApiFixtures & DatabaseFixtures, WorkerFixtures>({
   /* La clé x-pqa-key (agents IA) n'est envoyée qu'au domaine du site, jamais aux tiers. */
   context: async ({ context }, use) => {
     if (env.PQA_KEY) await scopeHeadersToOrigin(context, env.BASE_URL, { 'x-pqa-key': env.PQA_KEY });
@@ -43,6 +48,12 @@ export const test = coreTest.extend<PageFixtures & ApiFixtures, WorkerFixtures>(
   loginPage: async ({ page }, use) => use(new LoginFormPage(page)),
   practiceFormPage: async ({ page }, use) => use(new PracticeFormPage(page)),
   webTablesPage: async ({ page }, use) => use(new WebTablesPage(page)),
+  sqliteData: async ({}, use) => {
+    if (!env.PQA_DATABASE_PATH) throw new Error('PQA_DATABASE_PATH est obligatoire pour les cas UI/base de données');
+    const sqliteData = new SqliteData(env.PQA_DATABASE_PATH);
+    await use(sqliteData);
+    sqliteData.close();
+  },
   /*
    * La console du site (page publique HTTPS) appelle le serveur d'API local du worker (http://127.0.0.1:<port>).
    * Les Chromium récents soumettent cet accès au réseau local à une permission (« Local Network Access ») qu'un

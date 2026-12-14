@@ -33,7 +33,7 @@ describeScenario(pool, () => {
           });
         });
       },
-      (tc) => tc.expected.status === 200,
+      (tc: { expected: { status: number } }) => tc.expected.status === 200,
     );
   });
 

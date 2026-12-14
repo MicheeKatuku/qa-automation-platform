@@ -82,6 +82,15 @@ export const TableSelectionCase = caseSchema(
     .object({
       /** Chaque entrée désigne une ligne par un ou plusieurs textes qu'elle doit contenir. */
       rows: z.array(z.array(z.string()).min(1)).min(1),
+      database: z
+        .object({
+          table: z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/),
+          nameColumn: z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/),
+          idColumn: z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/),
+          employeeName: z.string().min(1),
+        })
+        .strict()
+        .optional(),
     })
     .strict(),
   z.object({ selectedText: z.string() }).strict(),

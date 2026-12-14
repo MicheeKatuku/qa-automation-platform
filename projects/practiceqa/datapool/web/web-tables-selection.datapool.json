@@ -32,6 +32,21 @@
       "severity": "minor",
       "data": { "rows": [["QA Engineering", "Pune"]] },
       "expected": { "selectedText": "Selected: EMP-1046" }
+    },
+    {
+      "id": "TC-TABLE-SEL-004",
+      "title": "Concordance de l’identifiant affiché avec la base de données",
+      "severity": "critical",
+      "data": {
+        "rows": [["Farah Siddiqui"]],
+        "database": {
+          "table": "employees",
+          "nameColumn": "name",
+          "idColumn": "employee_id",
+          "employeeName": "Farah Siddiqui"
+        }
+      },
+      "expected": { "selectedText": "Selected: EMP-1043" }
     }
   ]
 }
