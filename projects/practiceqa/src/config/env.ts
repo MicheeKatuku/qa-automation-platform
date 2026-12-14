@@ -14,6 +14,8 @@ export const env = defineEnv({
    * qu'au domaine du site, jamais aux services tiers.
    */
   PQA_KEY: z.string().min(8).optional(),
+  /** Base SQLite locale utilisée par les contrôles croisés UI/base de données. */
+  PQA_DATABASE_PATH: z.string().optional(),
 
   /**
    * URL d'une Practice API déjà démarrée et partagée. Si absente (cas par défaut), chaque worker

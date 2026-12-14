@@ -33,6 +33,15 @@ Fonctionnalité: Manipuler un tableau de données
       | TC-TABLE-SEL-002 | Farah Siddiqui, puis Ananya Iyer      | Selected: EMP-1043, EMP-1041 |
       | TC-TABLE-SEL-003 | QA Engineering et Pune (même ligne)   | Selected: EMP-1046           |
 
+  Plan du scénario: Vérifier que l'identifiant affiché correspond à la base de données
+    Quand il coche la ligne contenant « <critère> »
+    Alors le récapitulatif affiche « <identifiant écran> »
+    Et l'identifiant lu en base pour « <critère> » est égal à « <identifiant écran> »
+
+    Exemples:
+      | cas              | critère         | identifiant écran  |
+      | TC-TABLE-SEL-004 | Farah Siddiqui | Selected: EMP-1043 |
+
   Plan du scénario: Trier les commandes selon une colonne
     Quand il clique <clics> fois sur l'en-tête « <colonne> »
     Alors l'état du tri indique « <état> »
@@ -54,6 +63,7 @@ Fonctionnalité: Manipuler un tableau de données
 | TC-TABLE-SEL-001  | Sélection d'un employé par son nom                             | normal (@smoke)   |
 | TC-TABLE-SEL-002  | Sélection de deux employés : l'ordre de sélection est conservé | normal            |
 | TC-TABLE-SEL-003  | Sélection par équipe et ville combinées                        | minor             |
+| TC-TABLE-SEL-004  | Concordance de l'identifiant affiché avec la base de données  | critical |
 | TC-TABLE-SORT-001 | Identifiants triés en ordre naturel croissant                  | critical (@smoke) |
 | TC-TABLE-SORT-002 | Identifiants triés en ordre naturel décroissant                | normal            |
 | TC-TABLE-SORT-003 | Montants triés numériquement, croissant                        | critical          |
@@ -73,3 +83,5 @@ Fonctionnalité: Manipuler un tableau de données
   restreint la même ligne. C'est ce qui permet le cas combiné « équipe + ville ».
 - Le nombre de clics vient du datapool (1 = croissant, 2 = décroissant) : le test ne contient aucune
   logique de tri, il compare l'état affiché et les premières lignes.
+- TC-TABLE-SEL-004 utilise SQLite via `PQA_DATABASE_PATH`. La table, les colonnes et le nom de l'employé
+  sont déclarés dans le datapool; les identifiants SQL sont validés avant la requête.

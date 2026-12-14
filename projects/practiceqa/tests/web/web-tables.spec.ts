@@ -4,6 +4,10 @@ import { expect, test } from '../../src/fixtures';
 
 const selection = loadDatapool('web/web-tables-selection.datapool.json', TableSelectionCase);
 const sorting = loadDatapool('web/web-tables-sorting.datapool.json', TableSortCase);
+type TableSelectionWithDatabase = TableSelectionCase & {
+  data: TableSelectionCase['data'] & { database: NonNullable<TableSelectionCase['data']['database']> };
+};
+const hasDatabase = (tc: TableSelectionCase): tc is TableSelectionWithDatabase => tc.data.database !== undefined;
 
 describeScenario(selection, () => {
   forEachCase(selection, (tc) => {
@@ -18,7 +22,25 @@ describeScenario(selection, () => {
         expect(webTablesPage.selectedUsers).toHaveText(tc.expected.selectedText),
       );
     });
-  });
+  }, (tc) => !hasDatabase(tc));
+});
+
+describeScenario(selection, () => {
+  forEachCase(selection, (tc) => {
+    test(caseTitle(tc), caseDetails(selection.scenario, tc), async ({ webTablesPage, sqliteData, steps }) => {
+      await steps.given('l’utilisateur est sur la page « Web Tables »', () => webTablesPage.open());
+      for (const criteria of tc.data.rows) {
+        await steps.when(`il coche la ligne contenant « ${criteria.join(' » et « ')} »`, () =>
+          webTablesPage.selectUser(...criteria),
+        );
+      }
+      await steps.then(`l’identifiant affiché correspond à celui enregistré en base`, async () => {
+        const databaseId = sqliteData.findEmployeeId(tc.data.database);
+        expect(await webTablesPage.selectedUserIds()).toEqual([databaseId]);
+        expect(tc.expected.selectedText).toBe(`Selected: ${databaseId}`);
+      });
+    });
+  }, hasDatabase);
 });
 
 describeScenario(sorting, () => {
