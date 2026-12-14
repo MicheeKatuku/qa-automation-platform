@@ -28,7 +28,7 @@ variables:
 
 default:
   # Image officielle Playwright : sa version DOIT suivre celle de @playwright/test.
-  image: mcr.microsoft.com/playwright:v1.65.2-noble
+  image: mcr.microsoft.com/playwright:v1.66.0-noble
   interruptible: true
   cache:
     key:

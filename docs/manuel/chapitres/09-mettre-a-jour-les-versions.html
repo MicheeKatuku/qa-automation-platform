@@ -15,14 +15,14 @@
 <svg viewBox="0 0 700 230" width="100%" xmlns="http://www.w3.org/2000/svg" font-size="10.5">
   <defs><marker id="a9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#D9472B"/></marker></defs>
   <rect x="250" y="12" width="200" height="56" fill="#16181C"/>
-  <text x="262" y="34" font-weight="700" fill="#F6F4EE">@playwright/test 1.65.2</text>
+  <text x="262" y="34" font-weight="700" fill="#F6F4EE">@playwright/test 1.66.0</text>
   <text x="262" y="52" fill="#B9B3A6" font-size="9.5">package.json · package-lock.json</text>
   <g stroke="#16181C" fill="#fff">
     <rect x="4" y="110" width="160" height="62"/><rect x="180" y="110" width="160" height="62"/>
     <rect x="356" y="110" width="160" height="62"/><rect x="532" y="110" width="164" height="62"/>
   </g>
-  <text x="14" y="130" font-weight="700">Image Docker</text><text x="14" y="146" fill="#50545A" font-size="9.5">playwright:v1.65.2-noble</text><text x="14" y="160" fill="#50545A" font-size="9.5">GitHub · GitLab · Jenkins</text>
-  <text x="190" y="130" font-weight="700">Image Jenkins + Edge</text><text x="190" y="146" fill="#50545A" font-size="9.5">FROM … v1.65.2-noble</text><text x="190" y="160" fill="#50545A" font-size="9.5">playwright@1.65.2 install</text>
+  <text x="14" y="130" font-weight="700">Image Docker</text><text x="14" y="146" fill="#50545A" font-size="9.5">playwright:v1.66.0-noble</text><text x="14" y="160" fill="#50545A" font-size="9.5">GitHub · GitLab · Jenkins</text>
+  <text x="190" y="130" font-weight="700">Image Jenkins + Edge</text><text x="190" y="146" fill="#50545A" font-size="9.5">FROM … v1.66.0-noble</text><text x="190" y="160" fill="#50545A" font-size="9.5">playwright@1.66.0 install</text>
   <text x="366" y="130" font-weight="700">Navigateurs</text><text x="366" y="146" fill="#50545A" font-size="9.5">Chromium, Firefox, WebKit</text><text x="366" y="160" fill="#50545A" font-size="9.5">révisions liées à la version</text>
   <text x="542" y="130" font-weight="700">allure-playwright</text><text x="542" y="146" fill="#50545A" font-size="9.5">exige Playwright ≥ 1.62</text><text x="542" y="160" fill="#50545A" font-size="9.5">peer du harnais ≥ 1.56</text>
   <g stroke="#D9472B" fill="none" marker-end="url(#a9)" stroke-width="1.3">
@@ -35,7 +35,7 @@
 </figure>
 <p>La règle de lecture est simple : <strong>une version de Playwright correspond à une révision précise de chaque
   navigateur</strong>. Le paquet npm sait piloter ces révisions-là, et l’image Docker du même numéro les contient
-  déjà. Monter le paquet sans l’image, c’est demander à Playwright 1.66 des navigateurs que l’image 1.65 n’a pas :
+  déjà. Monter le paquet sans l’image, c’est demander à Playwright 1.67 des navigateurs que l’image 1.66 n’a pas :
   la campagne échoue avant le premier test, avec un message « Executable doesn’t exist ».</p>
 
 <h2>L’inventaire des versions</h2>
@@ -44,9 +44,9 @@
   <tbody>
     <tr><td>Node.js (cible)</td><td><code>22</code></td><td><code>.nvmrc</code> (lu par <code>setup-node</code> sur GitHub) ; <code>azure-pipelines.yml</code> : trois <code>versionSpec: '22.x'</code></td></tr>
     <tr><td>Node.js (minimum)</td><td><code>&gt;=22.18</code></td><td><code>package.json</code> (<code>engines</code>), <code>README.md</code> ; imposé de fait par le CLI Allure</td></tr>
-    <tr><td><code>@playwright/test</code></td><td><code>1.65.2</code></td><td><code>package.json</code> ; plancher <em>peer</em> du harnais : <code>packages/core/package.json</code> (<code>&gt;=1.56.0</code>)</td></tr>
-    <tr><td>Image Playwright</td><td><code>v1.65.2-noble</code></td><td><code>.github/workflows/e2e.yml</code> (job <code>e2e</code>), <code>.gitlab-ci.yml</code> (<code>default.image</code>), <code>Jenkinsfile</code> (<code>PLAYWRIGHT_IMAGE</code>), <code>ci/playwright-edge.Dockerfile</code> (<code>FROM</code>)</td></tr>
-    <tr><td><code>playwright@</code> du Dockerfile</td><td><code>1.65.2</code></td><td><code>ci/playwright-edge.Dockerfile</code>, ligne <code>RUN</code></td></tr>
+    <tr><td><code>@playwright/test</code></td><td><code>1.66.0</code></td><td><code>package.json</code> ; plancher <em>peer</em> du harnais : <code>packages/core/package.json</code> (<code>&gt;=1.56.0</code>)</td></tr>
+    <tr><td>Image Playwright</td><td><code>v1.66.0-noble</code></td><td><code>.github/workflows/e2e.yml</code> (job <code>e2e</code>), <code>.gitlab-ci.yml</code> (<code>default.image</code>), <code>Jenkinsfile</code> (<code>PLAYWRIGHT_IMAGE</code>), <code>ci/playwright-edge.Dockerfile</code> (<code>FROM</code>)</td></tr>
+    <tr><td><code>playwright@</code> du Dockerfile</td><td><code>1.66.0</code></td><td><code>ci/playwright-edge.Dockerfile</code>, ligne <code>RUN</code></td></tr>
     <tr><td>Allure (CLI, rapport)</td><td><code>^3.33.0</code></td><td><code>package.json</code></td></tr>
     <tr><td><code>allure-playwright</code>, <code>allure-js-commons</code></td><td><code>^3.16.0</code></td><td><code>package.json</code> ; <em>peer</em> du harnais pour <code>allure-js-commons</code></td></tr>
     <tr><td>TypeScript</td><td><code>~6.0.3</code></td><td><code>package.json</code> ; règle <code>ignore</code> de <code>.github/dependabot.yml</code></td></tr>
@@ -86,14 +86,15 @@
   images Docker ni <code>.nvmrc</code> : ces deux familles se mettent à jour à la main.</p>
 
 <h2>Procédure A — monter Playwright</h2>
-<p>C’est la mise à jour la plus fréquente et la plus couplée. Exemple pour passer de 1.65.2 à 1.66.0 :</p>
+<p>C’est la mise à jour la plus fréquente et la plus couplée. Exemple pour passer de 1.66.0 à 1.67.0. La commande de l’étape 3 réécrit aussi ce chapitre, exemple compris :
+  remettre ensuite l’exemple sur les deux versions suivantes.</p>
 <ol class="steps">
   <li>Lire les notes de version de Playwright : changements cassants, navigateurs embarqués, version minimale de Node.</li>
   <li>Monter le paquet, ce qui met à jour <code>package.json</code> et le lockfile :
-    <pre><code>npm install --save-dev --save-exact @playwright/test@1.66.0</code></pre></li>
+    <pre><code>npm install --save-dev --save-exact @playwright/test@1.67.0</code></pre></li>
   <li>Remplacer l’étiquette de l’image et la version du Dockerfile, en une commande, puis vérifier qu’il ne reste rien :
-    <pre><code>grep -rl "1\.65\.2" .github .gitlab-ci.yml Jenkinsfile ci docs | xargs sed -i 's/1\.65\.2/1.66.0/g'
-grep -rn "1\.65\.2" --exclude-dir=node_modules --exclude=package-lock.json .</code></pre></li>
+    <pre><code>grep -rl "1\.66\.0" .github .gitlab-ci.yml Jenkinsfile ci docs | xargs sed -i 's/1\.66\.0/1.67.0/g'
+grep -rn "1\.66\.0" --exclude-dir=node_modules --exclude=package-lock.json .</code></pre></li>
   <li>Installer les navigateurs de la nouvelle version et exécuter la campagne locale sur les quatre navigateurs :
     <pre><code>BROWSERS=edge,chromium,firefox,safari npm run browsers:install
 BROWSERS=edge,chromium,firefox,safari npm test

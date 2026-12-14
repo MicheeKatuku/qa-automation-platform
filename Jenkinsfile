@@ -2,7 +2,7 @@
 // Plugins requis : Pipeline, Docker Pipeline, JUnit, HTML Publisher.
 // Identifiants facultatifs (Credentials > Secret text) : « pqa-key », « pqa-student-password ».
 
-def PLAYWRIGHT_IMAGE = 'mcr.microsoft.com/playwright:v1.65.2-noble' // DOIT suivre @playwright/test
+def PLAYWRIGHT_IMAGE = 'mcr.microsoft.com/playwright:v1.66.0-noble' // DOIT suivre @playwright/test
 // Les shards utilisent cette image + Microsoft Edge (ci/playwright-edge.Dockerfile, construite une fois puis en cache) :
 // les conteneurs Jenkins tournent sans droits root et ne peuvent pas installer Edge à la volée.
 
