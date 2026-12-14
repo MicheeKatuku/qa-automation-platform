@@ -79,7 +79,8 @@ RUN npx --yes playwright@1.66.0 install msedge &amp;&amp; rm -rf /root/.npm</cod
 <p>La configuration a été validée de bout en bout sur GitHub Actions, en lançant manuellement le workflow avec les
   quatre navigateurs : 126 tests répartis en quatre shards (32, 32, 31, 31), 125 verts du premier coup et un vert à la
   relance, à cause d’une connexion réinitialisée par le site public. Le rapport classe ce cas « instable » : c’est
-  exactement le rôle d’une relance unique, signalée, plutôt que de relances silencieuses.</p>
+  exactement le rôle d’une relance unique, signalée, plutôt que de relances silencieuses. Après l’ajout du cas
+  TC-TABLE-SEL-004, la même campagne a donné 130 tests (33, 33, 32, 32), tous verts du premier coup.</p>
 
 <h2>Paramètres d’une exécution</h2>
 <table>
